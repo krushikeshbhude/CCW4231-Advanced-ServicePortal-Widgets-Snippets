@@ -11,6 +11,8 @@ Three things hold it back: (1) the approved path does not match what the slides 
 
 ## Must fix
 
+> **Update (KB chose "edit slides"):** items 1, 2 and 11 are handled by deck v4 + `slides_v4/EDIT_LIST.md` (slide swaps + two 6 s audio cuts).
+
 | # | Where | Issue | Fix |
 |---|---|---|---|
 | 1 | 19:04–19:53 (flow), 38:05–41:45 (HRIS entry) | **On approval the flow sets the case straight to Closed Complete.** The slides (Full Flow step 4–5, Build Order item 4 "Auto-assign to Leave Mgmt group") say: approve → assign to the leave team → team records in HRIS → close. In the video the case is already closed before HR touches the HRIS. Step 4 is never built. A sharp viewer will see the slide and the demo disagree. | **Best:** short pick-up recording (~3–4 min): approved branch = *Update Record: Assignment group = leave team, State = Work in Progress, work note "Approved by manager – record in HRIS"*. Then HR enters the HRIS row, puts the HRIS ref in close notes, and closes. **Cheaper:** edit the Full Flow + Build Order slides to say "Ep 2 closes on approval; HR records afterwards (fixed properly in Ep 3)" and record one line saying so. |
