@@ -34,11 +34,19 @@ def title(d, y, lines):
 # ---------- A: flow screenshot ----------
 im, d = base()
 d.rounded_rectangle([44, 128, 300, 176], 10, fill=GREEN)
-d.text((172, 152), 'HRSD · EPISODE 2', font=f(30), fill='white', anchor='mm')
-y = title(d, 196, [('MANAGER', 104, NAVY), ('APPROVAL', 104, NAVY)])
-d.rectangle([44, y + 10, 470, y + 84], fill=AMBER)
-d.text((58, y + 47), 'Flow Designer', font=f(62), fill=INK, anchor='lm')
-d.text((46, y + 112), 'Approve · Reject · No-manager guard', font=f(34), fill=(75, 85, 99))
+d.text((172, 152), 'HRSD SERIES', font=f(30), fill='white', anchor='mm')
+def fit(txt, maxw, start):
+    s = start
+    while d.textlength(txt, font=f(s)) > maxw: s -= 2
+    return s
+s1 = fit('LEAVE REQUEST', 510, 110)
+d.text((44, 196), 'LEAVE REQUEST', font=f(s1), fill=NAVY)
+d.text((44, 196 + int(s1 * 1.0)), 'EPISODE 2', font=f(s1), fill=GREEN)
+y = 196 + int(s1 * 2.08)
+s2 = fit('Manager Approval · Flow Designer', 500, 44)
+d.rectangle([44, y, 44 + d.textlength('Manager Approval · Flow Designer', font=f(s2)) + 28, y + int(s2 * 1.6)], fill=AMBER)
+d.text((58, y + int(s2 * 0.8)), 'Manager Approval · Flow Designer', font=f(s2), fill=INK, anchor='lm')
+d.text((46, y + int(s2 * 1.6) + 22), 'Approve · Reject · No-manager guard', font=f(32), fill=(75, 85, 99))
 # flow card (4K source coords)
 card(im, 'f1250.png', (230, 440, 1560, 1540), (590, 120), 640)
 # approve button sticker
