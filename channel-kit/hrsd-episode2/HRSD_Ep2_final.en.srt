@@ -1,0 +1,2649 @@
+1
+00:00:00,020 --> 00:00:01,760
+Here is what we are building today.
+
+2
+00:00:02,280 --> 00:00:04,140
+An employee submits the leave request.
+
+3
+00:00:04,680 --> 00:00:05,980
+It goes to their manager.
+
+4
+00:00:06,440 --> 00:00:10,720
+The manager approves and the
+case lands on the HR team day.
+
+5
+00:00:11,300 --> 00:00:15,180
+They record the leave in
+HRIS, like Workday, SAP,
+
+6
+00:00:15,740 --> 00:00:16,840
+or whatever your client runs.
+
+7
+00:00:17,520 --> 00:00:18,540
+And close the case.
+
+8
+00:00:18,960 --> 00:00:23,480
+5 step, 2 system, 1 real flow
+based on an actual client project.
+
+9
+00:00:23,840 --> 00:00:24,840
+Let's build it.
+
+10
+00:00:26,140 --> 00:00:27,540
+Hey, I am Krushikesh.
+
+11
+00:00:27,760 --> 00:00:30,600
+Everyone calls me KB and welcome
+to ServiceNow Simplified.
+
+12
+00:00:30,960 --> 00:00:34,880
+This is episode 2 of our
+HR leave request series.
+
+13
+00:00:36,060 --> 00:00:37,420
+Where are we? So,
+
+14
+00:00:37,500 --> 00:00:41,080
+we have finished the HR service and
+record producer in the episode 1.1.
+
+15
+00:00:41,300 --> 00:00:44,160
+And in the episode 1.2,
+we finished the client script.
+
+16
+00:00:44,520 --> 00:00:47,030
+We are reading the
+auto-populates and the durations.
+
+17
+00:00:47,080 --> 00:00:49,280
+Now, in the episode 2,
+
+18
+00:00:49,600 --> 00:00:53,200
+we will be working on the manager
+approval plus HR hands-off,
+
+19
+00:00:53,320 --> 00:00:57,640
+where we will see how the approval
+things handle, assignments done,
+
+20
+00:00:58,080 --> 00:01:00,660
+and the manual external
+updates and close the case.
+
+21
+00:01:01,220 --> 00:01:02,740
+So, today we will look at this.
+
+22
+00:01:03,700 --> 00:01:06,420
+So, here we had done
+what was the five steps.
+
+23
+00:01:06,760 --> 00:01:08,220
+So, employee will submits the request.
+
+24
+00:01:08,860 --> 00:01:10,320
+Case without to the employee manager.
+
+25
+00:01:10,640 --> 00:01:15,430
+Manager will approve the request or
+rejects based on the request and then team
+
+26
+00:01:15,480 --> 00:01:19,000
+updates in the Workday or SAP
+or whatever your client runs.
+
+27
+00:01:19,320 --> 00:01:21,420
+And then we will close the case.
+
+28
+00:01:22,060 --> 00:01:24,120
+Today, we will be doing
+this manual for now.
+
+29
+00:01:24,700 --> 00:01:27,960
+And in next episode, we will
+do the automation for this.
+
+30
+00:01:28,660 --> 00:01:30,580
+Our principle before we build,
+
+31
+00:01:31,220 --> 00:01:35,000
+HRST and your HRS do two different jobs.
+
+32
+00:01:35,740 --> 00:01:41,030
+HRST owns the request and approval
+decision and the audit trail along with
+
+33
+00:01:41,080 --> 00:01:42,720
+this. The HRIS,
+
+34
+00:01:43,460 --> 00:01:49,070
+the system which has the Workday or SAP
+side or whatever your client runs owns the
+
+35
+00:01:49,120 --> 00:01:51,790
+real leave balance data and the payroll.
+
+36
+00:01:51,840 --> 00:01:57,490
+A lot of projects try to make
+the HRST the system of the record
+
+37
+00:01:57,540 --> 00:02:03,450
+for a leave and don't payroll
+finance and the auditors
+
+38
+00:02:03,500 --> 00:02:05,460
+will all fight you.
+
+39
+00:02:06,120 --> 00:02:09,620
+HRSD are the request and
+HRIS are stored record.
+
+40
+00:02:10,440 --> 00:02:14,070
+I don't have the Workday
+payment for a public channel.
+
+41
+00:02:14,120 --> 00:02:16,000
+So, here is the honest setup.
+
+42
+00:02:16,640 --> 00:02:18,100
+I have the instance A,
+
+43
+00:02:18,400 --> 00:02:24,230
+which is the HRST and then the where
+we will have the leave form and the
+
+44
+00:02:24,280 --> 00:02:25,440
+approval at the HR case.
+
+45
+00:02:26,080 --> 00:02:27,920
+Along with that, we have the instance B,
+
+46
+00:02:28,260 --> 00:02:32,540
+which is the second instance of
+ServiceNow playing the client HRIS.
+
+47
+00:02:32,820 --> 00:02:36,460
+It holds the HRIS leave table.
+
+48
+00:02:37,420 --> 00:02:42,700
+And today, the HR team updates the
+instance B by hand and in episode 3,
+
+49
+00:02:43,160 --> 00:02:49,680
+we can connect to over the list and
+with a basic auth or the OAuth 2.0.
+
+50
+00:02:49,860 --> 00:02:55,340
+And the pattern is the same once
+you had used for the Workday or SAP.
+
+51
+00:02:55,900 --> 00:03:00,020
+So, here today's below the HRIS
+leave table on the MOX HRIS instance,
+
+52
+00:03:00,360 --> 00:03:02,800
+then the manager approval
+in Flow Designer.
+
+53
+00:03:03,620 --> 00:03:07,320
+Then we do the demo for
+the manager side. Finally,
+
+54
+00:03:08,780 --> 00:03:11,220
+the HR team records the leave,
+
+55
+00:03:11,740 --> 00:03:16,360
+then HR team records the
+leave on the MOX HRIS system.
+
+56
+00:03:16,720 --> 00:03:19,440
+And then the close case will
+get automatically closed.
+
+57
+00:03:21,040 --> 00:03:22,040
+Let's build.
+
+58
+00:03:22,420 --> 00:03:25,620
+First thing we do is build MOX HRIS table.
+
+59
+00:03:26,440 --> 00:03:32,050
+This table stands in Workday
+SAP for the demo in episode 3.
+
+60
+00:03:32,100 --> 00:03:36,240
+Our integration writes
+to this exact table.
+
+61
+00:03:36,760 --> 00:03:39,540
+So, what we build now gets reused.
+
+62
+00:03:40,540 --> 00:03:41,540
+Here we are.
+
+63
+00:03:41,880 --> 00:03:44,700
+So, this is our MOX HRIS instance,
+
+64
+00:03:45,520 --> 00:03:51,220
+where we will be using it as a
+SAP or Workday as an instance.
+
+65
+00:03:51,980 --> 00:03:54,820
+And then I have another
+ServiceNow instance,
+
+66
+00:03:54,920 --> 00:03:57,510
+which will be used as a
+ServiceNow HRST system.
+
+67
+00:03:57,560 --> 00:03:59,020
+And in this,
+
+68
+00:03:59,100 --> 00:04:04,920
+we will be having our leave request and
+the other all required applications.
+
+69
+00:04:05,740 --> 00:04:08,160
+Let's go and create the HRIS table.
+
+70
+00:04:08,460 --> 00:04:10,200
+So, let's search for the tables.
+
+71
+00:04:10,960 --> 00:04:13,880
+And we look for the tables
+under the system definition.
+
+72
+00:04:14,280 --> 00:04:15,740
+We click on the tables.
+
+73
+00:04:21,160 --> 00:04:22,620
+We'll click on new here.
+
+74
+00:04:25,290 --> 00:04:29,370
+Okay. So, let's create
+the average HRIS leave.
+
+75
+00:04:29,990 --> 00:04:32,950
+I will save management table.
+
+76
+00:04:33,850 --> 00:04:35,250
+And we don't need to extend.
+
+77
+00:04:35,590 --> 00:04:37,290
+So, I'm going to click on submit.
+
+78
+00:04:39,050 --> 00:04:44,870
+There we go. We go here and
+try to look for our table.
+
+79
+00:04:49,480 --> 00:04:50,640
+Leave management.
+
+80
+00:04:52,440 --> 00:04:55,960
+There we go. Our table
+has been created. Now,
+
+81
+00:04:57,860 --> 00:05:00,060
+as per our demo,
+
+82
+00:05:00,540 --> 00:05:05,780
+we will create all these fields so that
+we can easily pull out the information.
+
+83
+00:05:06,600 --> 00:05:07,600
+So, going back.
+
+84
+00:05:09,100 --> 00:05:11,240
+And you know that when we create a table,
+
+85
+00:05:11,480 --> 00:05:14,800
+we get the default six field
+automatically created here.
+
+86
+00:05:15,380 --> 00:05:20,580
+And we click on new and we create
+the other fields that we needed.
+
+87
+00:05:22,890 --> 00:05:25,400
+So, first we create,
+which is the employee ID.
+
+88
+00:05:25,450 --> 00:05:27,870
+So, and the type will be string.
+
+89
+00:05:28,190 --> 00:05:30,790
+So, I'm going to put string and
+
+90
+00:05:32,460 --> 00:05:34,200
+employee ID.
+
+91
+00:05:34,720 --> 00:05:36,260
+The name will automatically pick.
+
+92
+00:05:37,000 --> 00:05:39,520
+And I can give maximum will be the 100.
+
+93
+00:05:39,640 --> 00:05:42,000
+We don't need 100,
+but we'll keep it 100 here.
+
+94
+00:05:43,140 --> 00:05:44,260
+And submit.
+
+95
+00:05:46,560 --> 00:05:51,080
+The next will be the leave type,
+which we will need to add.
+
+96
+00:05:51,780 --> 00:05:54,980
+And that leave type can be a choice.
+
+97
+00:05:55,780 --> 00:05:56,780
+So,
+
+98
+00:05:58,780 --> 00:06:03,340
+for now, we can go and
+search for choice and
+
+99
+00:06:05,010 --> 00:06:08,910
+add the leave type.
+
+100
+00:06:10,610 --> 00:06:11,610
+Okay.
+
+101
+00:06:12,130 --> 00:06:13,390
+And we submit another.
+
+102
+00:06:14,430 --> 00:06:17,670
+Next, we need start date and end date.
+
+103
+00:06:17,950 --> 00:06:20,650
+So, let's quickly create
+those two fields also.
+
+104
+00:06:22,770 --> 00:06:24,190
+And as we know, the name.
+
+105
+00:06:24,590 --> 00:06:26,240
+So, this will be the date type fields.
+
+106
+00:06:26,290 --> 00:06:30,150
+And I'm going to start date.
+
+107
+00:06:33,690 --> 00:06:36,210
+Submit new and
+
+108
+00:06:38,230 --> 00:06:40,110
+we'll create end date.
+
+109
+00:06:44,420 --> 00:06:48,820
+Okay. Once we have this, there
+will be a field called days taken.
+
+110
+00:06:49,360 --> 00:06:52,280
+Yeah. Which will be a calendar days.
+
+111
+00:06:53,480 --> 00:06:59,130
+So, that will be used for the
+episode three to refine this
+
+112
+00:06:59,180 --> 00:07:00,180
+working day. So,
+
+113
+00:07:01,020 --> 00:07:03,000
+and it will be kind of integer field.
+
+114
+00:07:04,200 --> 00:07:05,620
+So, it will have the numbers.
+
+115
+00:07:06,580 --> 00:07:08,780
+So, days taken.
+
+116
+00:07:11,660 --> 00:07:12,660
+And we'll
+
+117
+00:07:14,930 --> 00:07:15,930
+hit submit.
+
+118
+00:07:18,280 --> 00:07:23,760
+And we also need the kind
+of approval reference field,
+
+119
+00:07:24,340 --> 00:07:26,560
+which is the source, the HRC number.
+
+120
+00:07:27,080 --> 00:07:32,180
+So, we can say that in the
+trace that in HRS pack.
+
+121
+00:07:32,380 --> 00:07:35,560
+Yeah. So, I'm going to
+create another field.
+
+122
+00:07:38,040 --> 00:07:39,040
+So, string,
+
+123
+00:07:40,020 --> 00:07:42,020
+I would say approval,
+
+124
+00:07:43,730 --> 00:07:47,470
+approval reference.
+
+125
+00:07:49,550 --> 00:07:53,730
+And we can say 200 and submit.
+
+126
+00:07:55,410 --> 00:07:58,820
+And we already have the created that.
+
+127
+00:07:58,870 --> 00:08:03,030
+So, we don't need to create
+a record date at field.
+
+128
+00:08:05,800 --> 00:08:09,020
+But this can be there.
+
+129
+00:08:13,020 --> 00:08:15,400
+Okay. Good. So, now we
+have all what we need.
+
+130
+00:08:17,080 --> 00:08:20,100
+Make sure that this isn't
+the real HRIS system.
+
+131
+00:08:20,280 --> 00:08:24,840
+But it stands so we can see the
+things in the flow working end to end.
+
+132
+00:08:25,220 --> 00:08:31,120
+And so, in the episode three integration
+that has the concept to write it.
+
+133
+00:08:31,360 --> 00:08:36,860
+In the real project, the external HRIS
+has its own schema APIs and rules.
+
+134
+00:08:37,300 --> 00:08:40,020
+The point isn't to model
+the Workday perfectly.
+
+135
+00:08:40,820 --> 00:08:42,800
+So, that's why we are keeping it simply.
+
+136
+00:08:43,900 --> 00:08:47,160
+And we'll have this data.
+
+137
+00:08:47,500 --> 00:08:50,540
+Now, let's go here quickly. Show list.
+
+138
+00:08:53,700 --> 00:08:55,760
+And this is how it will look like.
+
+139
+00:08:56,300 --> 00:08:57,860
+And we try to create new.
+
+140
+00:08:58,740 --> 00:09:03,300
+So, we'll have the employee ID,
+leave type, and start date and disco.
+
+141
+00:09:04,620 --> 00:09:06,700
+So, we build the Mock HRIS table.
+
+142
+00:09:07,000 --> 00:09:10,640
+Now, we will be doing manager
+approval and the Flow Designer.
+
+143
+00:09:11,820 --> 00:09:16,860
+So, we're going to the ServiceNow
+where we have everything set up.
+
+144
+00:09:17,300 --> 00:09:18,960
+And we will create a flow.
+
+145
+00:09:19,820 --> 00:09:23,790
+And just a quick reminder that we already
+have built the leave request in our
+
+146
+00:09:23,840 --> 00:09:25,650
+episode one and episode 1.2.
+
+147
+00:09:25,700 --> 00:09:30,360
+And all details you want to see that
+how we created and how this has been.
+
+148
+00:09:30,500 --> 00:09:34,320
+You can go and watch our previous episode.
+
+149
+00:09:35,020 --> 00:09:39,900
+Now, going back here and we
+will have the approval created.
+
+150
+00:09:40,540 --> 00:09:44,680
+We are doing this in Flow Designer because
+that's where the ServiceNow is heading.
+
+151
+00:09:45,480 --> 00:09:50,520
+So, we'll search for the Flow
+Designer and click on it.
+
+152
+00:09:50,700 --> 00:09:53,380
+This will open up our
+Flow Designer screen.
+
+153
+00:09:54,120 --> 00:09:55,120
+There we go. So,
+
+154
+00:09:57,400 --> 00:10:01,480
+if you're starting this new,
+then Flow Designer is where you go.
+
+155
+00:10:02,320 --> 00:10:05,060
+So, new flow we will create from here.
+
+156
+00:10:06,940 --> 00:10:10,540
+And you will have the flow
+option and click on this.
+
+157
+00:10:11,660 --> 00:10:14,280
+Let's set the workflow name.
+
+158
+00:10:14,680 --> 00:10:18,980
+So, leave request approval.
+
+159
+00:10:22,560 --> 00:10:23,560
+Flow process.
+
+160
+00:10:24,540 --> 00:10:26,340
+And this is our application scope.
+
+161
+00:10:27,020 --> 00:10:32,790
+And you have some additional properties
+that if you want to keep it read only for
+
+162
+00:10:32,840 --> 00:10:36,730
+you can do that. User who initiates
+session or this can be run as a system
+
+163
+00:10:36,780 --> 00:10:39,760
+user. We'll keep it as
+user who is in a system.
+
+164
+00:10:40,120 --> 00:10:42,340
+If you want to run with
+some road, you can do that.
+
+165
+00:10:42,420 --> 00:10:44,910
+But I'll keep this default option as is.
+
+166
+00:10:44,960 --> 00:10:49,660
+And we just request approval
+process and click on the build.
+
+167
+00:10:54,170 --> 00:10:58,910
+So, once we have this ready, we will
+have to set up the trigger and trigger.
+
+168
+00:10:59,150 --> 00:11:05,990
+We want the flow to be run when the HR
+case get created with our leave service.
+
+169
+00:11:06,510 --> 00:11:12,250
+So, the trigger type is
+when the case is created.
+
+170
+00:11:12,450 --> 00:11:14,470
+So, we go and say created.
+
+171
+00:11:15,650 --> 00:11:18,710
+And now we need to give the table name.
+
+172
+00:11:19,530 --> 00:11:20,530
+HR.
+
+173
+00:11:21,090 --> 00:11:22,090
+Total rewards.
+
+174
+00:11:25,460 --> 00:11:28,820
+Okay. And because this is all created,
+we don't need to provide any filter.
+
+175
+00:11:28,980 --> 00:11:32,120
+But consider that there will
+be many services on this table,
+
+176
+00:11:32,420 --> 00:11:34,220
+which is called a COE in HRST.
+
+177
+00:11:34,860 --> 00:11:40,050
+So, we will have to provide some
+conditions so that we will not run this
+
+178
+00:11:40,100 --> 00:11:41,210
+flow for the other services.
+
+179
+00:11:41,260 --> 00:11:45,630
+So, I'm going to put
+the condition HR service
+
+180
+00:11:45,680 --> 00:11:50,560
+leave request.
+
+181
+00:11:53,730 --> 00:11:57,090
+And there we go. So, you have successfully
+set up your trigger condition.
+
+182
+00:11:58,390 --> 00:11:59,390
+And
+
+183
+00:12:01,440 --> 00:12:05,160
+next, we will have to
+do the actions. Yeah.
+
+184
+00:12:05,900 --> 00:12:07,440
+So, before we ask for an approval,
+
+185
+00:12:08,120 --> 00:12:11,350
+one guard, not every user
+has manager on their record.
+
+186
+00:12:11,400 --> 00:12:15,100
+Yeah. Or contractor or new
+joiner that hasn't sync it.
+
+187
+00:12:15,280 --> 00:12:19,120
+So, if the manager is empty,
+then the approval nowhere to go.
+
+188
+00:12:19,400 --> 00:12:21,160
+And the case just sits there.
+
+189
+00:12:21,360 --> 00:12:24,880
+Yeah. So, we need to be always
+scared about those conditions. Yeah.
+
+190
+00:12:25,480 --> 00:12:26,480
+So,
+
+191
+00:12:27,780 --> 00:12:32,500
+we will just start with the if
+logic and then move forward.
+
+192
+00:12:32,680 --> 00:12:34,940
+So, first, click on the flow logic.
+
+193
+00:12:35,240 --> 00:12:40,970
+Click on the if. And
+I'm going to select here
+
+194
+00:12:41,020 --> 00:12:46,740
+requested for the total records
+and consider that subject person.
+
+195
+00:12:49,440 --> 00:12:55,080
+Then I go and click on the
+dot work and say manager is
+
+196
+00:12:56,720 --> 00:12:58,280
+empty.
+
+197
+00:13:01,020 --> 00:13:02,020
+Okay.
+
+198
+00:13:02,180 --> 00:13:07,570
+Now, inside the if update record and then
+on the HR case assignment groups to the
+
+199
+00:13:07,620 --> 00:13:08,780
+leave management team.
+
+200
+00:13:10,000 --> 00:13:15,310
+So, we say that there is
+
+201
+00:13:15,360 --> 00:13:19,340
+no manager.
+
+202
+00:13:23,400 --> 00:13:27,300
+And we get here a click on the
+actions and we'll update the record.
+
+203
+00:13:27,960 --> 00:13:28,960
+So, update
+
+204
+00:13:30,870 --> 00:13:32,110
+record.
+
+205
+00:13:32,570 --> 00:13:33,850
+So, we'll update the same record.
+
+206
+00:13:34,690 --> 00:13:37,540
+So, I'm going to click on
+this drag and drop the record.
+
+207
+00:13:37,590 --> 00:13:41,800
+We'll click on this record and then I'll
+say created one and I'll pick this total
+
+208
+00:13:41,850 --> 00:13:43,670
+rewards case. So, this is our HR case.
+
+209
+00:13:43,910 --> 00:13:45,250
+Now, what I will do here.
+
+210
+00:13:45,470 --> 00:13:47,490
+So, what I will do,
+I will do the two things here.
+
+211
+00:13:47,790 --> 00:13:49,830
+I will first set the assignment group
+
+212
+00:13:52,580 --> 00:13:55,700
+as leave.
+
+213
+00:13:58,060 --> 00:13:59,520
+We don't have this group.
+
+214
+00:14:00,480 --> 00:14:04,920
+So, maybe HR total rewards group.
+
+215
+00:14:05,360 --> 00:14:08,410
+Yeah. We'll assign them so
+that they can get assigned.
+
+216
+00:14:08,460 --> 00:14:13,990
+And we'll also add the
+work notes so that the
+
+217
+00:14:14,040 --> 00:14:16,920
+groups will get notified.
+
+218
+00:14:20,370 --> 00:14:23,330
+So, let's add work notes and
+
+219
+00:14:24,870 --> 00:14:29,210
+we'll say no manager on
+
+220
+00:14:31,350 --> 00:14:32,350
+this,
+
+221
+00:14:34,580 --> 00:14:35,760
+on the
+
+222
+00:14:37,710 --> 00:14:39,510
+requester
+
+223
+00:14:40,980 --> 00:14:42,400
+profile.
+
+224
+00:14:46,490 --> 00:14:49,850
+And also, we can mention
+in details that so,
+
+225
+00:14:50,390 --> 00:14:56,210
+routed the HR,
+
+226
+00:14:56,590 --> 00:15:02,280
+routed this case to HR
+
+227
+00:15:02,330 --> 00:15:06,670
+for manual approval.
+
+228
+00:15:07,790 --> 00:15:08,790
+Yeah.
+
+229
+00:15:10,060 --> 00:15:11,060
+Good.
+
+230
+00:15:11,620 --> 00:15:17,390
+Now, we'll go and add else because
+
+231
+00:15:17,440 --> 00:15:23,040
+if we have the manager, then we go
+underneath and we create the approval.
+
+232
+00:15:26,300 --> 00:15:27,960
+So, there we go. Ask for approval.
+
+233
+00:15:29,620 --> 00:15:34,440
+Now, we need to do the ask for approval.
+
+234
+00:15:34,740 --> 00:15:36,620
+So, we'll have to first add a record.
+
+235
+00:15:36,820 --> 00:15:40,200
+So, I'm going to click on
+here and add a record. Then,
+
+236
+00:15:40,820 --> 00:15:41,820
+approval reason.
+
+237
+00:15:41,940 --> 00:15:43,600
+Maybe I can add or I can skip.
+
+238
+00:15:43,820 --> 00:15:44,820
+It's up to us.
+
+239
+00:15:46,020 --> 00:15:47,620
+And it always shows the request.
+
+240
+00:15:47,980 --> 00:15:49,820
+So, we can skip simply.
+
+241
+00:15:50,740 --> 00:15:56,120
+And then, we have this approval
+field and approval journey.
+
+242
+00:15:56,380 --> 00:15:57,800
+Now, here we need to set up a rule.
+
+243
+00:15:58,720 --> 00:16:00,200
+So, if approve or reject,
+
+244
+00:16:00,880 --> 00:16:05,140
+we will have to all users
+to approve or reject.
+
+245
+00:16:05,460 --> 00:16:07,430
+Yeah. Now, which users will have?
+
+246
+00:16:07,480 --> 00:16:11,500
+So, we'll have to add that because
+we are sending this to the manager.
+
+247
+00:16:12,300 --> 00:16:16,440
+So, I'm going to add requested for
+and then select for subject person.
+
+248
+00:16:17,060 --> 00:16:18,420
+And we'll do the dot walk.
+
+249
+00:16:18,800 --> 00:16:20,680
+And then, we go and select the manager.
+
+250
+00:16:22,340 --> 00:16:23,340
+There we go.
+
+251
+00:16:23,980 --> 00:16:24,650
+So,
+
+252
+00:16:24,700 --> 00:16:27,020
+sometimes we have to set some due dates,
+
+253
+00:16:27,900 --> 00:16:30,140
+but we do not do right now.
+
+254
+00:16:30,320 --> 00:16:31,740
+So, we'll keep it simple.
+
+255
+00:16:32,380 --> 00:16:34,020
+And we'll have this. Okay.
+
+256
+00:16:36,160 --> 00:16:37,160
+Great.
+
+257
+00:16:40,690 --> 00:16:46,270
+Now, we'll do some simple action that if
+
+258
+00:16:47,580 --> 00:16:52,220
+ask for approval status is approved.
+
+259
+00:16:55,840 --> 00:17:00,500
+Okay. We'll go here and say update record.
+
+260
+00:17:03,920 --> 00:17:04,920
+And
+
+261
+00:17:05,870 --> 00:17:09,610
+in the actual integrations
+in the episode three,
+
+262
+00:17:09,890 --> 00:17:13,740
+we'll use this place to
+update our HRI system.
+
+263
+00:17:13,790 --> 00:17:14,790
+But for now,
+
+264
+00:17:15,010 --> 00:17:20,090
+what we'll do is we'll
+just simply go here and say
+
+265
+00:17:24,860 --> 00:17:27,880
+this close.
+
+266
+00:17:30,770 --> 00:17:31,770
+And
+
+267
+00:17:33,140 --> 00:17:35,340
+additional comments.
+
+268
+00:17:37,640 --> 00:17:42,280
+Yearly request has been approved.
+
+269
+00:17:45,960 --> 00:17:47,220
+And
+
+270
+00:17:49,040 --> 00:17:52,820
+if someone do the reject,
+
+271
+00:17:53,800 --> 00:17:57,640
+we'll do the same thing. Update
+
+272
+00:17:59,920 --> 00:18:01,260
+records.
+
+273
+00:18:02,540 --> 00:18:06,140
+We'll drag the register.
+
+274
+00:18:07,380 --> 00:18:10,140
+And we say state
+
+275
+00:18:11,800 --> 00:18:15,860
+request is incomplete.
+
+276
+00:18:16,860 --> 00:18:20,680
+And additional comments.
+
+277
+00:18:22,400 --> 00:18:23,800
+Yearly
+
+278
+00:18:25,590 --> 00:18:31,610
+request has been rejected.
+
+279
+00:18:34,500 --> 00:18:35,500
+There we go.
+
+280
+00:18:38,800 --> 00:18:39,650
+So,
+
+281
+00:18:39,700 --> 00:18:40,700
+we're good now.
+
+282
+00:18:43,780 --> 00:18:45,940
+Let's activate.
+
+283
+00:18:50,280 --> 00:18:52,500
+Okay. So, now we have set up the flow.
+
+284
+00:18:53,520 --> 00:18:59,400
+And we go and do the go
+back to the our PowerPoint.
+
+285
+00:19:02,060 --> 00:19:06,220
+There we go. So, we have built
+the approval Flow Designer.
+
+286
+00:19:06,660 --> 00:19:10,900
+Now, we will quickly do the
+demo that manager receives.
+
+287
+00:19:11,480 --> 00:19:12,660
+And what if he act?
+
+288
+00:19:13,580 --> 00:19:14,580
+Let's go back.
+
+289
+00:19:17,020 --> 00:19:19,960
+And so, we'll refresh the screen.
+
+290
+00:19:27,860 --> 00:19:33,120
+Let's go here. So, I'm going to do this
+request, let's say, for ever tutor.
+
+291
+00:19:34,820 --> 00:19:37,100
+And this is full-time employee.
+
+292
+00:19:37,660 --> 00:19:40,420
+And we have manager,
+Adela, and then location.
+
+293
+00:19:41,700 --> 00:19:45,900
+So, I'm going to select that
+this needs to go on the leave.
+
+294
+00:19:46,100 --> 00:19:48,580
+And I'm going to say that he is sick.
+
+295
+00:19:49,700 --> 00:19:53,180
+And he wants to take the leave for today.
+
+296
+00:19:54,660 --> 00:19:56,230
+Yeah. And tomorrow, too.
+
+297
+00:19:56,280 --> 00:19:58,460
+So, he will have the leave duration, too.
+
+298
+00:19:59,200 --> 00:20:01,020
+At the current leave balance, out of 25,
+
+299
+00:20:01,320 --> 00:20:04,140
+this shows the remaining
+leave balance as 23.
+
+300
+00:20:08,000 --> 00:20:09,000
+He has
+
+301
+00:20:11,480 --> 00:20:16,960
+table has viewer and code.
+
+302
+00:20:19,900 --> 00:20:23,550
+And we can attach any
+conversation if we need it.
+
+303
+00:20:23,600 --> 00:20:24,960
+Otherwise, we can go and submit.
+
+304
+00:20:25,820 --> 00:20:27,330
+Now, we have submitted the leave request.
+
+305
+00:20:27,380 --> 00:20:30,700
+Once we submit the leave request,
+we'll go to the HR case.
+
+306
+00:20:31,500 --> 00:20:33,580
+And we see that how it looks like.
+
+307
+00:20:34,700 --> 00:20:37,440
+Now, we have already activated our flow.
+
+308
+00:20:37,740 --> 00:20:41,720
+So, this flow should get
+immediately attached to our request.
+
+309
+00:20:42,840 --> 00:20:43,840
+Now, there we go.
+
+310
+00:20:44,840 --> 00:20:46,600
+So, we have the case created now.
+
+311
+00:20:47,300 --> 00:20:51,710
+And we'll go to our request.
+
+312
+00:20:51,760 --> 00:20:57,430
+So, I'm going to click on this global
+search and search for the leave
+
+313
+00:20:57,480 --> 00:20:58,840
+request. There we go.
+
+314
+00:21:01,960 --> 00:21:04,620
+Okay. Now, we have the HR case open.
+
+315
+00:21:05,240 --> 00:21:06,680
+So, this shows that there
+
+316
+00:21:08,440 --> 00:21:10,120
+is one issue.
+
+317
+00:21:10,500 --> 00:21:13,280
+Yeah. So, we haven't mapped the
+subject person with the right user.
+
+318
+00:21:13,400 --> 00:21:14,960
+This shows the default user.
+
+319
+00:21:15,560 --> 00:21:16,580
+And that we need to correct.
+
+320
+00:21:16,720 --> 00:21:19,120
+So, let's go and correct this first.
+
+321
+00:21:19,420 --> 00:21:22,160
+So, I'm going to our record producer.
+
+322
+00:21:29,030 --> 00:21:30,460
+And we need to fix that part.
+
+323
+00:21:30,510 --> 00:21:32,790
+So, we'll go and fix it quickly.
+
+324
+00:21:35,080 --> 00:21:37,280
+So, that was the requester.
+
+325
+00:21:38,500 --> 00:21:40,460
+And I'm going to click
+on the requested form.
+
+326
+00:21:43,560 --> 00:21:47,980
+So, to map the value on the HR case,
+
+327
+00:21:48,500 --> 00:21:49,800
+we have two ways.
+
+328
+00:21:50,040 --> 00:21:51,720
+One, you can do the script.
+
+329
+00:21:51,960 --> 00:21:55,960
+And second, you can simply rename
+it to the same as field name.
+
+330
+00:22:00,090 --> 00:22:01,090
+So, let's
+
+331
+00:22:02,360 --> 00:22:03,440
+take it.
+
+332
+00:22:06,000 --> 00:22:12,420
+I will have a record producer open in
+another tab so that we will not miss that.
+
+333
+00:22:13,500 --> 00:22:14,430
+So, again,
+
+334
+00:22:14,480 --> 00:22:18,340
+so every time you make any change,
+I would recommend to create a new request.
+
+335
+00:22:18,620 --> 00:22:21,150
+So, to avoid any errors and issues.
+
+336
+00:22:22,100 --> 00:22:23,100
+So, let's do this again.
+
+337
+00:22:23,320 --> 00:22:25,700
+So, I'm going to select
+the requester as a tutor.
+
+338
+00:22:28,540 --> 00:22:31,180
+And second, something went wrong.
+
+339
+00:22:31,600 --> 00:22:32,600
+So, a tutor.
+
+340
+00:22:33,780 --> 00:22:36,900
+And we don't see the full employment time.
+
+341
+00:22:37,120 --> 00:22:38,120
+So, we'll check that again.
+
+342
+00:22:39,860 --> 00:22:43,060
+So, because as we change the label,
+
+343
+00:22:43,940 --> 00:22:46,060
+so employee type will not get reflected.
+
+344
+00:22:46,760 --> 00:22:47,470
+Yeah.
+
+345
+00:22:47,520 --> 00:22:53,310
+And if you remember that, this employee
+type was coming from the HR profile table.
+
+346
+00:22:53,360 --> 00:22:55,940
+And these two fields are
+coming from the user table.
+
+347
+00:22:56,320 --> 00:22:59,860
+So, we have a script. And that
+script is causing that issue.
+
+348
+00:23:00,800 --> 00:23:03,240
+Okay. We'll fix it quickly later.
+
+349
+00:23:03,640 --> 00:23:06,160
+But for now, let's do the demo.
+
+350
+00:23:06,740 --> 00:23:08,280
+And I'm going to do the same thing.
+
+351
+00:23:09,080 --> 00:23:12,840
+So, the ABLE is only for 14 and 15.
+
+352
+00:23:13,620 --> 00:23:17,100
+And we'll just have to add that.
+
+353
+00:23:17,380 --> 00:23:18,780
+So, ABLE has
+
+354
+00:23:20,030 --> 00:23:22,350
+pre-work and pull.
+
+355
+00:23:24,500 --> 00:23:25,700
+Okay. Hit the submit.
+
+356
+00:23:27,940 --> 00:23:30,160
+There we go. We got another case request.
+
+357
+00:23:30,440 --> 00:23:31,440
+So, I'm going to copy.
+
+358
+00:23:32,040 --> 00:23:33,050
+We are going back here.
+
+359
+00:23:33,100 --> 00:23:36,020
+And we'll try to search for
+the another leave request.
+
+360
+00:23:36,440 --> 00:23:37,440
+And we'll say leave.
+
+361
+00:23:39,980 --> 00:23:43,160
+There we go. So, we got the
+actual subject person here.
+
+362
+00:23:43,840 --> 00:23:44,840
+And open for.
+
+363
+00:23:45,760 --> 00:23:46,920
+Okay. Open by.
+
+364
+00:23:47,060 --> 00:23:50,580
+There we have an approval
+has been requested now. Now,
+
+365
+00:23:51,460 --> 00:23:55,730
+it's showing that approval status is
+requested because we have triggered the
+
+366
+00:23:55,780 --> 00:23:57,080
+approval to the manager.
+
+367
+00:23:57,620 --> 00:24:02,750
+Now, if you remember that, we selected
+the subject person as ABLE tutor.
+
+368
+00:24:02,800 --> 00:24:05,640
+The requested for the manager was Adela.
+
+369
+00:24:06,200 --> 00:24:10,500
+And you see here that Adela
+has got the approval request.
+
+370
+00:24:14,300 --> 00:24:17,560
+Now, how this was triggered for the flow?
+
+371
+00:24:17,740 --> 00:24:22,400
+We can quickly go to the flow and click
+on these three dots if you see this.
+
+372
+00:24:22,680 --> 00:24:25,100
+And on these three dots,
+you will have the executions.
+
+373
+00:24:25,420 --> 00:24:26,660
+You can click on the executions.
+
+374
+00:24:29,360 --> 00:24:31,450
+And remember your case number.
+
+375
+00:24:31,500 --> 00:24:33,220
+So, go back to your operations.
+
+376
+00:24:34,820 --> 00:24:39,880
+And here from the wheel icon,
+you need to bring the column,
+
+377
+00:24:40,240 --> 00:24:43,700
+which is called target.
+
+378
+00:24:46,010 --> 00:24:47,550
+Letting source record. Yeah.
+
+379
+00:24:48,230 --> 00:24:49,230
+Source record.
+
+380
+00:24:52,670 --> 00:24:54,470
+Drive it here and say, okay.
+
+381
+00:24:57,460 --> 00:24:59,540
+So, this is our case. This is our flow.
+
+382
+00:25:01,160 --> 00:25:04,590
+Now, as you see that our
+flow is waiting at here.
+
+383
+00:25:04,640 --> 00:25:07,040
+Meaning that we have the manager.
+
+384
+00:25:07,300 --> 00:25:10,100
+So, we don't go here. And it's
+waiting at the ask for approval.
+
+385
+00:25:11,100 --> 00:25:14,180
+Okay. Let's go back to the HR case.
+
+386
+00:25:14,560 --> 00:25:16,980
+And this needs to be
+approved from the Adela.
+
+387
+00:25:17,420 --> 00:25:18,660
+As an admin, I can approve.
+
+388
+00:25:18,960 --> 00:25:21,340
+But let's see if we can approve by Adela.
+
+389
+00:25:21,760 --> 00:25:27,430
+So, going quickly and impersonating
+user by clicking on the profile
+
+390
+00:25:27,480 --> 00:25:30,200
+icon. And we search for the user Adela.
+
+391
+00:25:30,500 --> 00:25:32,380
+And then impersonate user.
+
+392
+00:25:34,640 --> 00:25:40,450
+Okay. Now, we'll go back to the
+portal and click on the home
+
+393
+00:25:40,500 --> 00:25:42,020
+and do the quick refresh.
+
+394
+00:25:44,420 --> 00:25:48,220
+Once you do the refresh, you will have
+this Adela's profile showing up here.
+
+395
+00:25:48,800 --> 00:25:51,000
+And you can see under task,
+we have one request.
+
+396
+00:25:51,180 --> 00:25:53,240
+And also you can see
+that on the profile here,
+
+397
+00:25:53,360 --> 00:25:55,300
+you have one request
+for the approval. Yeah.
+
+398
+00:25:55,900 --> 00:25:57,900
+So, we can click on this
+and view the details.
+
+399
+00:25:58,380 --> 00:26:01,900
+Or you can also click on this
+and see my task under tools.
+
+400
+00:26:02,460 --> 00:26:03,910
+Yeah. Anyone you can do.
+
+401
+00:26:03,960 --> 00:26:06,520
+And as an approver, we logged in.
+
+402
+00:26:06,720 --> 00:26:09,440
+You see this all information
+that this is the case number.
+
+403
+00:26:09,560 --> 00:26:11,120
+This is the request for system admin.
+
+404
+00:26:11,580 --> 00:26:13,300
+We will correct this also.
+
+405
+00:26:16,520 --> 00:26:22,330
+They should show that leave
+request case for our ABER
+
+406
+00:26:22,380 --> 00:26:23,920
+tutor, not for the system admin.
+
+407
+00:26:24,440 --> 00:26:26,340
+So, we will also get this corrected.
+
+408
+00:26:26,980 --> 00:26:30,580
+And then we have all the information
+that the user has submitted.
+
+409
+00:26:31,300 --> 00:26:33,970
+Now, it's up to us that we
+have to approve or reject.
+
+410
+00:26:34,020 --> 00:26:35,800
+Let's do the positive scenario.
+
+411
+00:26:36,080 --> 00:26:37,080
+I'll click on the approve.
+
+412
+00:26:39,000 --> 00:26:41,960
+And then we'll go back as admin.
+
+413
+00:26:44,800 --> 00:26:46,340
+Now, we'll open the same case again.
+
+414
+00:26:53,730 --> 00:26:57,570
+Now, we can see that the case has
+been changed to a waiting acceptance.
+
+415
+00:26:59,330 --> 00:27:00,470
+Instead of close complete.
+
+416
+00:27:01,570 --> 00:27:06,570
+And we see the work notes that your
+leave request has been approved.
+
+417
+00:27:06,790 --> 00:27:09,820
+Now, we go to the workflow
+and click on the refresh.
+
+418
+00:27:09,870 --> 00:27:14,710
+So, you will see that the status has
+completed and our flow has been completed.
+
+419
+00:27:15,310 --> 00:27:16,310
+Yeah. Perfectly.
+
+420
+00:27:16,930 --> 00:27:18,770
+Now, let's go back to the
+
+421
+00:27:20,940 --> 00:27:23,670
+to see actual executions.
+
+422
+00:27:23,720 --> 00:27:26,020
+What is happening? We
+need to turn on property.
+
+423
+00:27:26,800 --> 00:27:28,700
+I'll find out and turn it on.
+
+424
+00:27:31,190 --> 00:27:35,090
+Okay. So, we refresh and we
+see that this is also complete.
+
+425
+00:27:35,830 --> 00:27:37,230
+Now, going back to the leave request.
+
+426
+00:27:37,630 --> 00:27:42,580
+Now, few questions that why the state
+is awaiting acceptance rather than close
+
+427
+00:27:42,630 --> 00:27:43,630
+complete.
+
+428
+00:27:44,420 --> 00:27:45,440
+Why it not change?
+
+429
+00:27:45,720 --> 00:27:48,080
+Yeah. Now, why the state
+is awaiting acceptance?
+
+430
+00:27:48,300 --> 00:27:50,540
+Because when we try to
+close complete by default,
+
+431
+00:27:51,280 --> 00:27:54,880
+it changes to the awaiting acceptance
+and ask the user for the completion.
+
+432
+00:27:55,080 --> 00:27:59,380
+But this is not a type of any
+request, any questionable things.
+
+433
+00:27:59,760 --> 00:28:01,440
+So, we don't need the awaiting acceptance.
+
+434
+00:28:01,860 --> 00:28:05,460
+So, to fix this, we need to go
+to the HR service, leave request,
+
+435
+00:28:05,780 --> 00:28:08,420
+click on the icon, and then
+click on the open record.
+
+436
+00:28:09,260 --> 00:28:10,050
+To fix this,
+
+437
+00:28:10,100 --> 00:28:16,640
+we need to add a case option
+which is called the skip awaiting
+
+438
+00:28:17,620 --> 00:28:20,280
+automatic user acceptance date.
+
+439
+00:28:20,440 --> 00:28:23,080
+Yeah. Once we add this
+and it will be saved.
+
+440
+00:28:24,760 --> 00:28:28,220
+Now, this will not go to the
+awaiting acceptance. Yeah.
+
+441
+00:28:28,980 --> 00:28:31,480
+Let's go and test another scenario.
+
+442
+00:28:34,730 --> 00:28:35,930
+I can refresh once.
+
+443
+00:28:38,020 --> 00:28:40,840
+Okay. So, we'll do the
+another testing for Abraham.
+
+444
+00:28:43,330 --> 00:28:44,330
+Maybe Alin.
+
+445
+00:28:46,670 --> 00:28:47,480
+Okay.
+
+446
+00:28:47,530 --> 00:28:50,350
+So, Alin does not have the manager.
+
+447
+00:28:50,690 --> 00:28:52,190
+Yeah. And does not have the location.
+
+448
+00:28:53,970 --> 00:28:54,970
+So,
+
+449
+00:28:56,360 --> 00:29:00,140
+let's do the another test
+for the maybe for Alin.
+
+450
+00:29:00,580 --> 00:29:05,780
+Alin does not have the manager and
+employee type we need to fix the location.
+
+451
+00:29:06,300 --> 00:29:07,720
+Let's fix the employee type first.
+
+452
+00:29:08,160 --> 00:29:12,600
+So, to do that, we go to our script and
+
+453
+00:29:15,610 --> 00:29:17,750
+we'll open the auto
+populate employee type.
+
+454
+00:29:19,780 --> 00:29:21,680
+Also, we'll fix the open for.
+
+455
+00:29:23,500 --> 00:29:25,020
+So, we right click here.
+
+456
+00:29:25,440 --> 00:29:26,800
+We do the open for.
+
+457
+00:29:27,440 --> 00:29:28,440
+Copy the name.
+
+458
+00:29:29,280 --> 00:29:30,660
+Go to the record person mentioned.
+
+459
+00:29:31,060 --> 00:29:33,240
+I told you that there
+is another way to do it.
+
+460
+00:29:33,420 --> 00:29:39,720
+So, we go here and say
+current dot open for equals to
+
+461
+00:29:41,250 --> 00:29:43,530
+producer dot
+
+462
+00:29:47,090 --> 00:29:52,150
+subject underscore person.
+
+463
+00:29:52,970 --> 00:29:54,190
+Now, why subject person?
+
+464
+00:29:54,570 --> 00:29:58,210
+Because we renamed the variable
+over that subject person.
+
+465
+00:30:01,430 --> 00:30:02,710
+Okay. Let's save.
+
+466
+00:30:05,290 --> 00:30:07,470
+Now, while it's saving,
+we can go to our script.
+
+467
+00:30:08,130 --> 00:30:12,430
+And here, we added the script
+and we are sending the value.
+
+468
+00:30:15,880 --> 00:30:18,320
+Now, we need to check
+in the script include.
+
+469
+00:30:18,680 --> 00:30:23,180
+If there is anything we need to
+change while writing a script,
+
+470
+00:30:23,460 --> 00:30:28,090
+please make sure that you always double
+check your field name and variable name.
+
+471
+00:30:28,140 --> 00:30:29,140
+Yeah.
+
+472
+00:30:29,560 --> 00:30:33,540
+Okay. So, going back to the request
+form, I'm going to refresh this page.
+
+473
+00:30:36,430 --> 00:30:39,170
+I'm going to try selecting a tutor again.
+
+474
+00:30:40,530 --> 00:30:44,530
+I will have to reach it. My employee
+type is not calculating, but okay.
+
+475
+00:30:46,390 --> 00:30:49,210
+Now, we don't have the manager for
+it and we'll submit this request.
+
+476
+00:30:49,410 --> 00:30:54,330
+So, that we can test the
+another scenario where we need.
+
+477
+00:30:56,170 --> 00:31:01,940
+So, Ellen is going on
+annually for the week of
+
+478
+00:31:01,990 --> 00:31:05,640
+21st to
+
+479
+00:31:05,690 --> 00:31:09,370
+25th for the Christmas.
+
+480
+00:31:10,290 --> 00:31:14,060
+And we think that she is
+going on Christmas leave
+
+481
+00:31:14,110 --> 00:31:17,530
+and we have to submit.
+
+482
+00:31:22,070 --> 00:31:29,570
+Now, we go to the case
+again and open the case.
+
+483
+00:31:30,510 --> 00:31:36,400
+Now, we see that the case has been
+assigned to the HR total rewards and
+
+484
+00:31:36,450 --> 00:31:38,750
+there is no approval status
+for awaiting approval.
+
+485
+00:31:39,070 --> 00:31:44,580
+The reason behind that because no manager
+on the requester profile and routed this
+
+486
+00:31:44,630 --> 00:31:47,120
+case to the HR for the manual approval.
+
+487
+00:31:47,170 --> 00:31:53,010
+Now, as an HR, I can see this and I can
+consider that this has been approved.
+
+488
+00:31:53,310 --> 00:31:56,450
+I can mark it as close complete.
+
+489
+00:31:58,630 --> 00:31:59,790
+And done.
+
+490
+00:32:03,110 --> 00:32:06,670
+So, I, as an HR, approve this
+case and I can move forward.
+
+491
+00:32:08,370 --> 00:32:09,370
+Okay.
+
+492
+00:32:09,870 --> 00:32:11,630
+Also, I can do one more test.
+
+493
+00:32:13,910 --> 00:32:19,800
+So, we'll go as ABLE tutor again and we
+
+494
+00:32:19,850 --> 00:32:23,790
+submit the another leave,
+which is annually.
+
+495
+00:32:24,250 --> 00:32:31,730
+And I'll do this for 21st to
+24 and I would say submit.
+
+496
+00:32:33,230 --> 00:32:35,270
+Okay. We've got another case.
+
+497
+00:32:35,530 --> 00:32:38,870
+So, click back and we'll
+open the another request.
+
+498
+00:32:39,910 --> 00:32:40,910
+Click here.
+
+499
+00:32:44,910 --> 00:32:45,910
+Okay.
+
+500
+00:32:46,850 --> 00:32:47,850
+Now,
+
+501
+00:32:48,270 --> 00:32:51,290
+Adela has requested to approve the
+task because we have the manager.
+
+502
+00:32:51,730 --> 00:32:54,730
+So, we got the approval request and
+we can easily approve the request.
+
+503
+00:32:55,550 --> 00:32:57,290
+Let's go and approve this.
+
+504
+00:33:00,210 --> 00:33:01,210
+Going here,
+
+505
+00:33:01,650 --> 00:33:02,650
+impersonate user,
+
+506
+00:33:02,970 --> 00:33:04,790
+Adela impersonate.
+
+507
+00:33:06,290 --> 00:33:07,390
+We go here,
+
+508
+00:33:08,350 --> 00:33:09,350
+refresh,
+
+509
+00:33:10,030 --> 00:33:11,930
+go to the home, then refresh.
+
+510
+00:33:16,950 --> 00:33:19,830
+Remember your case number and
+you will have the approval task.
+
+511
+00:33:23,210 --> 00:33:28,840
+There we go. We review the case and we
+click on the approve or we can click on
+
+512
+00:33:28,890 --> 00:33:30,010
+the reject. Yeah.
+
+513
+00:33:30,270 --> 00:33:31,270
+I would say that.
+
+514
+00:33:34,770 --> 00:33:38,750
+Please check your leave.
+
+515
+00:33:39,670 --> 00:33:40,670
+And
+
+516
+00:33:41,660 --> 00:33:43,280
+I can reject the request.
+
+517
+00:33:45,040 --> 00:33:49,880
+Okay. So, going back and
+impersonate as an admin,
+
+518
+00:33:51,780 --> 00:33:54,320
+we go to the our case and
+
+519
+00:33:55,760 --> 00:33:58,680
+we see that this is closing
+complete and approval got rejected.
+
+520
+00:34:00,080 --> 00:34:03,220
+That's because this shows that your
+leave request has been rejected.
+
+521
+00:34:05,460 --> 00:34:08,520
+Now, what should happen
+as soon as we approved?
+
+522
+00:34:10,320 --> 00:34:16,170
+The next step should be the we assign
+this case to the HR for the approval or
+
+523
+00:34:16,220 --> 00:34:21,550
+this can automatically flow to the HR
+leave request and here that will create a
+
+524
+00:34:21,600 --> 00:34:22,600
+new record. Yeah.
+
+525
+00:34:23,220 --> 00:34:24,490
+So, how this goes?
+
+526
+00:34:24,540 --> 00:34:26,740
+This goes in the two ways. First,
+
+527
+00:34:27,360 --> 00:34:28,920
+that as soon as you submit the request,
+
+528
+00:34:29,760 --> 00:34:31,740
+here you will have the request.
+
+529
+00:34:32,460 --> 00:34:34,220
+Here we will say that employee,
+
+530
+00:34:34,880 --> 00:34:36,420
+able tutor,
+
+531
+00:34:37,740 --> 00:34:41,120
+number 1, 2, 3, 4, 5, 6.
+
+532
+00:34:43,830 --> 00:34:47,210
+There will be a leave type and start
+date and end date we will have.
+
+533
+00:34:48,350 --> 00:34:49,690
+And how many days taken?
+
+534
+00:34:50,870 --> 00:34:51,910
+And then what is the case?
+
+535
+00:34:52,310 --> 00:34:55,160
+And then if it's got approved
+or not, we will have.
+
+536
+00:34:55,210 --> 00:34:57,190
+I think we should add one more field.
+
+537
+00:34:58,070 --> 00:34:59,070
+I would say
+
+538
+00:35:00,110 --> 00:35:04,310
+let's go and use the form builder.
+
+539
+00:35:07,670 --> 00:35:09,710
+Another choice and
+
+540
+00:35:13,680 --> 00:35:14,680
+I would say
+
+541
+00:35:16,930 --> 00:35:21,890
+request status and
+
+542
+00:35:23,750 --> 00:35:25,270
+this can be the choice.
+
+543
+00:35:28,770 --> 00:35:29,770
+I would say add.
+
+544
+00:35:31,150 --> 00:35:36,510
+We'll add another maybe
+who is the approval. Keep
+
+545
+00:35:38,170 --> 00:35:39,170
+it a string.
+
+546
+00:35:41,870 --> 00:35:42,870
+So,
+
+547
+00:35:43,630 --> 00:35:45,790
+we added request status.
+
+548
+00:35:46,470 --> 00:35:48,630
+So, I'm going to have this here
+
+549
+00:35:49,910 --> 00:35:52,650
+and approval here.
+
+550
+00:36:02,860 --> 00:36:03,860
+Okay. So, save.
+
+551
+00:36:06,190 --> 00:36:08,050
+We'll go and do the quick refresh.
+
+552
+00:36:10,730 --> 00:36:11,730
+There we go.
+
+553
+00:36:16,680 --> 00:36:17,900
+Now, what should happen?
+
+554
+00:36:18,320 --> 00:36:19,320
+Yeah. So, technically,
+
+555
+00:36:20,380 --> 00:36:21,960
+when the approval things happen.
+
+556
+00:36:22,300 --> 00:36:27,610
+So, what HR will do? HR will copy this
+information that who is the requester and
+
+557
+00:36:27,660 --> 00:36:28,740
+he will copy this.
+
+558
+00:36:29,820 --> 00:36:31,660
+And go here, populate that.
+
+559
+00:36:32,060 --> 00:36:33,880
+The leave type, he will
+select the request status.
+
+560
+00:36:34,060 --> 00:36:37,760
+He will select the start date and
+
+561
+00:36:39,110 --> 00:36:40,190
+then end date.
+
+562
+00:36:41,130 --> 00:36:46,610
+And then it's taken without a populate
+and then approval, which is added up.
+
+563
+00:36:47,730 --> 00:36:52,320
+And we say that this is
+HRC 0, 0, 0, 1, 0, 1.
+
+564
+00:36:52,370 --> 00:36:55,690
+And was it approved or rejected?
+
+565
+00:36:56,270 --> 00:36:59,270
+Yeah. That's how they will do.
+
+566
+00:37:00,390 --> 00:37:03,090
+If both systems are not integrated.
+
+567
+00:37:04,470 --> 00:37:06,730
+Now, in the episode 3, we will integrate.
+
+568
+00:37:08,050 --> 00:37:12,000
+So, what will happen? They should get
+integrated so that we don't have to do
+
+569
+00:37:12,050 --> 00:37:14,170
+manual work between two systems.
+
+570
+00:37:14,550 --> 00:37:21,070
+Yeah. Once is your HRI system and
+another one is your service system. The
+
+571
+00:37:23,720 --> 00:37:25,360
+HR team member spends two,
+
+572
+00:37:25,420 --> 00:37:28,600
+three minutes to copy pasting the data
+from one system to another system.
+
+573
+00:37:29,080 --> 00:37:33,540
+In a real company with the 100 of
+leave request, a tweak that adds up.
+
+574
+00:37:33,800 --> 00:37:40,360
+One person may be to doing nothing but
+the data entry between the HRIS to HRIS.
+
+575
+00:37:41,320 --> 00:37:43,040
+That's what episode 3 fixes.
+
+576
+00:37:43,500 --> 00:37:49,270
+We will take the manual steps 5 and
+replace it with the Flow Designer waste
+
+577
+00:37:49,320 --> 00:37:55,380
+step. And that right to the
+HRIS automatically on approval.
+
+578
+00:37:56,500 --> 00:38:00,880
+Error handling retry on failure,
+log response back and HR case.
+
+579
+00:38:01,120 --> 00:38:05,020
+The end result, the team neighbor
+touches the HRIS standard leave request.
+
+580
+00:38:06,560 --> 00:38:08,060
+That's the episode 2,
+
+581
+00:38:08,500 --> 00:38:13,510
+manager approval working and no manager
+guard auto assignments and the team hands
+
+582
+00:38:13,560 --> 00:38:14,560
+off into it.
+
+583
+00:38:15,420 --> 00:38:18,600
+With the SMOC, HRS and
+the episode 3 targets,
+
+584
+00:38:19,220 --> 00:38:20,220
+our targets, yeah.
+
+585
+00:38:20,760 --> 00:38:25,120
+And the honest flags that what we didn't
+cover today is multi-level approval.
+
+586
+00:38:25,980 --> 00:38:29,080
+HR business partners, our co-approvals,
+
+587
+00:38:29,840 --> 00:38:31,080
+notifications and emails,
+
+588
+00:38:31,720 --> 00:38:33,340
+SLA on time to approve.
+
+589
+00:38:34,560 --> 00:38:35,760
+Those are episode 4.
+
+590
+00:38:36,540 --> 00:38:40,670
+And the real integration is episode 3.
+
+591
+00:38:40,720 --> 00:38:43,920
+Next episode, episode 3,
+external HRIS integration.
+
+592
+00:38:44,280 --> 00:38:45,880
+We automate the manual steps.
+
+593
+00:38:46,480 --> 00:38:51,300
+You watch the team to
+drops in the two weeks.
+
+594
+00:38:52,840 --> 00:38:55,560
+Remember, the manual steps
+the HR team just did.
+
+595
+00:38:55,820 --> 00:38:59,600
+We automate a scripted
+REST API on a Mock HRIS,
+
+596
+00:39:00,080 --> 00:39:02,660
+a connection and credentialed
+alias on the HRIST.
+
+597
+00:39:03,160 --> 00:39:08,680
+Basically, the auth 2.0 and the Flow
+Designer REST step with error handings.
+
+598
+00:39:09,860 --> 00:39:15,580
+If this helps, subscribe and a
+genuine question for a comment.
+
+599
+00:39:16,500 --> 00:39:20,420
+In your real projects, where does
+the leave data actually leave?
+
+600
+00:39:20,960 --> 00:39:21,960
+Is it a Workday,
+
+601
+00:39:22,760 --> 00:39:23,940
+SAP, a success factor?
+
+602
+00:39:26,490 --> 00:39:30,830
+I'll read the interesting answers
+at the start of episode 3.
+
+603
+00:39:31,390 --> 00:39:31,990
+See you next time.
+
