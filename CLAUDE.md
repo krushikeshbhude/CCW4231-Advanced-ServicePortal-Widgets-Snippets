@@ -33,6 +33,7 @@ This repo has two parts:
 | HRSD Ep 1.1 Short: auto-populate Manager/Location (PPT style, voice 9, 43 s) | Done (`channel-kit/tools/shorts/ep1_autopopulate.py`) |
 | HRSD Ep 1.2 Shorts A (employee type via GlideAjax, 43 s) + B (leave duration/balance + console debug, 40 s) | Done (`channel-kit/tools/shorts/ep12_shorts.py`) |
 | HRSD Ep 2 Shorts A (no-manager guard, 35 s), B (manager pill + rejection rule, 37 s), C (HRSD requests / HRIS records, 39 s) | Done (`channel-kit/tools/shorts/ep2_shorts.py`); Related video = Ep 2 once published |
+| Ep 2 clip Shorts 1–3 (KB's own voice, cut from the Ep 2 recording: Awaiting Acceptance fix 40 s, flow executions 39 s, record producer mapping 34 s) | Done (`channel-kit/tools/shorts/ep2_clip_shorts.py`); upload sheet `channel-kit/docs/ep2_clip_shorts_upload.md` |
 | Concept Shorts 1–3 (attachments & inheritance, browser folders, output became input; 71–75 s) | Done (`channel-kit/tools/shorts/concept_shorts.py`); publish order 2 → 1 → 3 |
 | Shorts plan Dec 2026: 10 PDI-recorded Shorts (interview Q&A, mistake-fix, HRSD, career) + 4 clips | Scripts fact-checked in `channel-kit/docs/Shorts_Plan_Dec2026.md`; KB records #1, #7, #5 first |
 | Plan Dec 2026: 10 faceless Shorts rendered (voice 9, PPT style, 31–44 s; interview Q&A, mistake-fix, HRSD, career) | Done (`channel-kit/tools/shorts/plan10_shorts.py`); upload sheet `channel-kit/docs/plan10_shorts_upload.md`; publish 1 → 7 → 5 first. 4 clips still need KB's source videos |
