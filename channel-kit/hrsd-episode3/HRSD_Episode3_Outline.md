@@ -1,124 +1,328 @@
-# HRSD Episode 3 — External HRIS Integration (outline)
+# HRSD Episode 3: Connect HRSD to the HRIS over REST (prep pack v2)
 
-**Goal:** replace Episode 2's manual step. On approval, **Instance A (HRSD)** creates the leave record on
-**Instance B (Mock HRIS)** over REST, then writes the HRIS reference back to the HR case.
-Auth is shown twice: **Basic Auth** first (simple, to get it working), then **OAuth 2.0** (what you'd use in production).
-**Target length:** 18–22 min (this is the most technical episode, so split into 3.1 / 3.2 if it runs long).
+**Goal:** remove the manual step that Episode 2 ends with. Today an approved leave request closes the case, and someone in HR
+types the leave into the mock HRIS by hand. In Episode 3, **Instance A (HRSD)** sends the leave to **Instance B (Mock HRIS)**
+over REST at approval time. Instance B returns its record number, and A writes it back to the HR case before closing it.
+The auth is shown twice: **Basic Auth** first, to get it working, then **OAuth 2.0**.
 
-> Verify every menu path below on your instances before recording; labels move between releases.
-> Lines marked ⚠️ are the ones most likely to differ.
+v2 (16 Dec 2026) replaces the first outline. The changes match what Episode 2 actually built:
+- The table on B is **global** `u_hris_leave_management`, not a scoped app.
+- The approved branch **closes the case** (Closed Complete).
+- The no-manager path goes to **HR Total Rewards**.
+- There is no "Leave Management Team" and no assignment step in the approved branch.
 
----
+**Recommended split.** Ep 2 ran 39 minutes with one integration-free build. Ep 3 has twice the setup, so record it as two videos:
 
-## 0. Architecture slide (open with this)
-```
-Instance A (HRSD)                                   Instance B (Mock HRIS)
-HR Case approved ──► Flow Designer                   Scripted REST API
-                     └─ REST step ──POST /leave──►   └─ creates HRIS Leave record
-                        (Connection & Credential  ◄── 201 + { number, sys_id }
-                         alias: Basic → OAuth 2.0)
-HR Case ◄── write back HRIS reference + work note
-```
-Say once: "Instance B stands in for Workday or SAP. The pattern — contract, credentials, call, handle errors, write back — is the same."
+| Part | Content | Target |
+|---|---|---|
+| **3.1 Basic Auth end to end** | contract → API on B → integration user → alias + Basic Auth on A → action → flow change → demo | 22–28 min |
+| **3.2 Errors + OAuth 2.0** | 401 / 400 / B-down demos → safe retry → OAuth 2.0 swap → demo | 18–22 min |
 
-## 1. The integration contract (2 min)
-Request (A → B), JSON:
-| Field | Source on Instance A |
-|---|---|
-| `employee_id` | Requested for → email |
-| `leave_type` | Leave category variable |
-| `start_date`, `end_date` | Date variables (send as `yyyy-MM-dd`) |
-| `days_taken` | Leave duration variable |
-| `approval_reference` | HR case number |
+Two videos also give two chances in search ("ServiceNow REST integration Basic Auth" and "ServiceNow OAuth 2.0 between instances").
 
-Response (B → A): `201 Created` with `{ "number": "...", "sys_id": "..." }`.
-Errors: `400` (validation, e.g. missing field / end before start), `401` (auth), `5xx` (HRIS down).
-
-## 2. Instance B — build the API (5–6 min)
-1. **App role** in the HRIS Leave app, e.g. `hris_leave.integration` (name it as you like), with create/read on the HRIS Leave table (ACLs).
-2. **Integration user**, e.g. `hris.integration`: tick **Web service access only** (can't log in to the UI), grant only the app role.
-3. **Scripted REST API** (System Web Services → Scripted REST APIs) in the HRIS Leave scope:
-   - API name `HRIS Leave`, resource `POST /leave`, **Requires authentication** ✓.
-   - Script outline:
-     ```javascript
-     (function process(request, response) {
-         var body = request.body.data;
-         // validate required fields
-         var required = ['employee_id', 'leave_type', 'start_date', 'end_date', 'days_taken', 'approval_reference'];
-         for (var i = 0; i < required.length; i++) {
-             if (!body[required[i]]) {
-                 response.setStatus(400);
-                 return { error: 'Missing field: ' + required[i] };
-             }
-         }
-         var gr = new GlideRecord('x_<prefix>_hris_leave_hris_leave_table');   // your exact table name
-         gr.initialize();
-         gr.setValue('employee_id', body.employee_id);
-         gr.setValue('leave_type', body.leave_type);
-         gr.setValue('start_date', body.start_date);
-         gr.setValue('end_date', body.end_date);
-         gr.setValue('days_taken', body.days_taken);
-         gr.setValue('approval_reference', body.approval_reference);
-         gr.setValue('recorded_at', new GlideDateTime());
-         var id = gr.insert();
-         response.setStatus(201);
-         return { sys_id: id, number: gr.getValue('number') };   // if the table has a number field
-     })(request, response);
-     ```
-     ⚠️ Add a **Number** field (auto-number) to the HRIS Leave table if you want a human-readable HRIS reference.
-4. **Test it** with the REST API Explorer on B, authenticated as the integration user → `201`.
-   Talking point: "In a real project this API already exists. Workday or SAP give you their contract, and you never build it."
-
-## 3. Instance A — Basic Auth (4–5 min)
-1. **Connection & Credential Alias** (Connections & Credentials → Connection & Credential Aliases): e.g. `HRIS Leave`, type HTTP.
-2. **HTTP(s) Connection** on the alias: Connection URL = `https://<instanceB>.service-now.com`.
-3. **Basic Auth Credentials**: user `hris.integration` + password → attach to the alias / connection.
-   Talking point: "Credentials live in the credential store, never in scripts or flow inputs."
-4. **Custom action** in Flow Designer (Action Designer): `Create HRIS Leave Record`
-   - Inputs: the 6 contract fields. **REST step**: Connection = the alias, Resource path `/api/<namespace>/hris_leave/leave`, Method POST, JSON body.
-   - ⚠️ The **REST step needs IntegrationHub** to be available on your instance. If it isn't, use a **Script step** with
-     `sn_ws.RESTMessageV2` and a REST Message record that uses the same credentials.
-   - Outputs: `status_code`, `hris_number`, `hris_sys_id`, `error_message` (parse the response body with a Script step or the JSON parser step).
-5. **Call it from the Episode 2 flow**, in the *Approved* branch, after the assignment step.
-
-## 4. Error handling & write-back (3–4 min)
-- In the action: don't let the flow die silently on a non-201. Set outputs, then in the flow:
-  - **If status = 201** → Update HR case: work note "Recorded in HRIS: <hris_number>", store `hris_number` in a case field
-    (e.g. `u_hris_reference`, created on Instance A), then close as *Approved and Recorded*.
-  - **Else** → work note with the error, keep the case **Work In Progress** with the Leave Management Team, so a human can retry.
-    This is the Episode 2 manual path becoming the *fallback*.
-- ⚠️ **Retry:** show one retry for 5xx/timeouts (a loop with a counter + wait, or the retry options your release offers on the action/connection). Never retry a 400; it will fail the same way.
-- Demo the failure on purpose: temporarily break the password → `401` → case stays with the team and a clear work note.
-
-## 5. Upgrade to OAuth 2.0 (5–6 min)
-**Why:** no long-lived password sent on every call; tokens expire and can be revoked; it's the standard for production integrations.
-1. **Instance B — OAuth endpoint:** System OAuth → Application Registry → *Create an OAuth API endpoint for external clients*
-   → note **Client ID** and **Client Secret**. Token URL: `https://<instanceB>.service-now.com/oauth_token.do`.
-2. **Instance A — OAuth provider:** System OAuth → Application Registry → *Connect to a third party OAuth Provider*:
-   Client ID/Secret from B, **Token URL** as above, **Default grant type**:
-   - ⚠️ **Password** grant (resource-owner, using the `hris.integration` user) works broadly on ServiceNow-to-ServiceNow, so it's the safest for the demo.
-   - ⚠️ **Client credentials** grant (no user password) is cleaner, but inbound support depends on your release/configuration. Check on Instance B before promising it on camera.
-3. **Instance A — OAuth 2.0 Credentials:** create an *OAuth 2.0 Credentials* record using that OAuth profile, then **swap it onto the same Connection & Credential alias**.
-4. **Point to make on camera:** *the flow and the action didn't change at all*. Only the credential on the alias did. That's why aliases exist.
-5. Run the leave request again → 201 → write-back works with OAuth.
-
-## 6. Recap + bridge to Episode 4 (1 min)
-Contract → API → integration user → alias with Basic Auth → action + flow → errors + retry → write-back → OAuth 2.0 swap.
-Next: Episode 4, notifications & SLAs (tell the employee, chase slow approvers).
+Status key: ✅ verified in ServiceNow docs or community · ⚠️ check on your instance before recording · ❓ I need your answer.
 
 ---
 
-## Prep checklist (before recording Episode 3)
-- [ ] Instance B active (log in; developer instances are reclaimed after inactivity)
-- [ ] HRIS Leave table has the 7 fields (+ optional Number field)
-- [ ] Decide namespace/resource path and note the **exact** table name on B
-- [ ] Instance A: confirm the REST step is available (IntegrationHub); otherwise prepare the RESTMessageV2 fallback
-- [ ] Instance A: create `u_hris_reference` on the HR case (or decide where the reference goes)
-- [ ] Overlays: `overlay_instance_A_hrsd.png` / `overlay_instance_B_mock_hris.png` on every switch
-- [ ] Never show real passwords/secrets. Blur the client secret and password fields in the edit
-- [ ] Brand rule: only "ServiceNow Simplified" on screen; call B "Mock HRIS", never a client name
+## 0. Architecture (slide)
+```
+Instance A (HRSD)                                       Instance B (Mock HRIS)
+HR case approved ──► Flow: Leave Request Approval        Scripted REST API  POST /leave
+                     └─ action "Create HRIS Leave" ──►   └─ inserts u_hris_leave_management
+                        (alias: Basic → OAuth 2.0)   ◄── 201 { number, sys_id }
+HR case ◄── work note "Recorded in HRIS: HRL0001001" + close
+```
+Line to say: "Instance B stands in for Workday or SAP. On a real project their API already exists; we build it so you can
+see both sides."
+
+## 1. The contract (slide, ~2 min)
+Request A → B (JSON):
+
+| Field | Taken from on A | Written on B |
+|---|---|---|
+| `employee_id` | Subject person → Email ⚠️ demo users have email; employee number is often empty | `u_employee_id` |
+| `leave_type` | Leave type variable (choice **value**, not label) | `u_leave_type` (choice values must match ❓) |
+| `start_date`, `end_date` | Date variables, sent as `yyyy-MM-dd` | `u_start_date`, `u_end_date` |
+| `days_taken` | Leave duration variable | `u_days_taken` (integer) |
+| `approval_reference` | HR case number | `u_approval_reference` |
+
+Responses:
+
+| Code | Meaning | What A does |
+|---|---|---|
+| **201** | Created; body `{ number, sys_id }` | work note + close the case |
+| **200** | Already recorded (same `approval_reference`); returns the existing number | same as 201 (this is what makes a retry safe) |
+| **400** | Bad data (missing field, end date before start date) | work note, case stays open with HR; **never retry** |
+| **401 / 403** | Auth or role problem | work note, case stays open; fix the config |
+| **5xx / timeout** | HRIS down | one retry, then work note and the case stays open |
+
+The 200 "already recorded" rule is the teaching point that makes retries safe: without it, a retry after a timeout can create
+the leave twice.
+
+---
+
+## 2. Instance B: build the API (3.1, ~8 min)
+
+**2.1 Table additions (prep, can be off camera)**
+- ⚠️ Add an **auto-number** so B has a human-readable reference: open the table record for `u_hris_leave_management`,
+  go to the **Controls** tab, tick Auto-number, use prefix `HRL`. A `Number` field is added.
+- ❓ Confirm the column names of the two fields you added with Form Builder in Ep 2: **Request Status** (`u_request_status`?)
+  and **Approval** (it looked like `u_new_field_1` in the dialog). If it really is `u_new_field_1`, delete it and recreate it
+  as `u_approval` before Ep 3. A `u_new_field_1` on screen looks careless.
+
+**2.2 Role + integration user**
+- Role `u_hris_integration` (global; no other roles in it).
+- User `hris.integration`. Tick **Web service access only** ✅, so it can't log in to the UI. Give it role `u_hris_integration`
+  only, and a long random password stored in your password manager.
+- ACL: one **create** and one **read** ACL on `u_hris_leave_management` requiring `u_hris_integration`. This is defence in
+  depth: the API script uses GlideRecord, which doesn't apply ACLs, so the real gate is the role check on the API (next step).
+
+**2.3 Scripted REST API** (System Web Services → Scripted Web Services → Scripted REST APIs), in **Global** scope:
+- Name `HRIS Leave`, API ID `hris_leave`. Base path is shown on the record as `/api/<namespace>/hris_leave`. ⚠️ In global
+  scope the namespace is your instance's company code; **copy the base path from the record**, don't type it.
+- Resource `Create leave`, HTTP method **POST**, relative path `/leave`.
+- Security tab: **Requires authentication** ✓, **Requires ACL authorization** ✓, and set the ACL to a new REST_Endpoint ACL
+  that requires `u_hris_integration`. ⚠️ check the default ACL on your release; the point is that only the integration
+  role can call it.
+- Script:
+```javascript
+(function process(request, response) {
+    var body = request.body.data || {};
+    var required = ['employee_id', 'leave_type', 'start_date', 'end_date', 'days_taken', 'approval_reference'];
+    for (var i = 0; i < required.length; i++) {
+        if (body[required[i]] === undefined || body[required[i]] === null || body[required[i]] === '') {
+            return fail(response, 400, 'Missing field: ' + required[i]);
+        }
+    }
+    var dateRe = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRe.test(body.start_date) || !dateRe.test(body.end_date)) {
+        return fail(response, 400, 'Dates must be yyyy-MM-dd');
+    }
+    if (body.end_date < body.start_date) {            // safe: yyyy-MM-dd strings sort like dates
+        return fail(response, 400, 'end_date is before start_date');
+    }
+    var days = parseInt(body.days_taken, 10);
+    if (isNaN(days) || days < 1) {
+        return fail(response, 400, 'days_taken must be a whole number of 1 or more');
+    }
+
+    // Idempotency: one HRIS record per HR case. A retry returns the existing record.
+    var existing = new GlideRecord('u_hris_leave_management');
+    existing.addQuery('u_approval_reference', body.approval_reference);
+    existing.setLimit(1);
+    existing.query();
+    if (existing.next()) {
+        response.setStatus(200);
+        response.setBody({ number: existing.getValue('number'), sys_id: existing.getUniqueValue(), duplicate: true });
+        return;
+    }
+
+    var gr = new GlideRecord('u_hris_leave_management');
+    gr.initialize();
+    gr.setValue('u_employee_id', body.employee_id);
+    gr.setValue('u_leave_type', body.leave_type);
+    gr.setValue('u_start_date', body.start_date);
+    gr.setValue('u_end_date', body.end_date);
+    gr.setValue('u_days_taken', days);
+    gr.setValue('u_approval_reference', body.approval_reference);
+    // gr.setValue('u_request_status', 'recorded');   // ❓ use your real choice value
+    var id = gr.insert();
+    if (!id) {
+        return fail(response, 500, 'Insert failed');
+    }
+    response.setStatus(201);
+    response.setBody({ number: gr.getValue('number'), sys_id: id });
+
+    function fail(res, code, msg) {
+        res.setStatus(code);
+        res.setBody({ error: msg });
+    }
+})(request, response);
+```
+Notes:
+- The leave type isn't checked against B's choices. A wrong value is saved as-is, so make the choice values match on both
+  instances ❓.
+- `number` is only filled if you added the auto-number in 2.1.
+
+**2.4 Test on B before touching A.** In REST API Explorer, pick the namespace and `HRIS Leave`, send the sample body below,
+and expect **201**. Send it again and expect **200 + duplicate: true**.
+```json
+{ "employee_id": "abel.tuter@example.com", "leave_type": "annual", "start_date": "2026-12-22",
+  "end_date": "2026-12-24", "days_taken": 3, "approval_reference": "HRC0000000-TEST" }
+```
+⚠️ Explorer calls as the logged-in admin. The real test of the integration user is A's first call (or a curl call from your
+laptop with `-u hris.integration`). Delete the test records afterwards.
+
+---
+
+## 3. Instance A: Basic Auth + the action (3.1, ~10 min)
+
+**3.0 Decide REST step vs script (prep, ❓ tell me which you have)**
+- The **REST step** in Action Designer needs IntegrationHub ✅ (community: it isn't in the base system). On a PDI, check
+  Action Designer → new action → add step → is **REST** listed? If not, look in Plugins for "IntegrationHub" / "Starter Pack"
+  (`com.glide.hub.integrations`); on a PDI it may or may not be activatable ⚠️.
+- **Path A (REST step available):** Connection & Credential alias. Best story: "swap the credential, flow untouched".
+- **Path B (no REST step):** an Outbound **REST Message** + a **Script step** using `sn_ws.RESTMessageV2`. The story becomes
+  "swap the auth on the REST Message, flow untouched". It's the same lesson, and the APIs used are long-standing and documented.
+
+**3.1 Path A: alias, connection, credential**
+1. Connections & Credentials → **Connection & Credential Aliases** → New: `HRIS Leave`, Type *Connection and Credential* ✅.
+2. On the alias, create an **HTTP(s) Connection**: URL `https://<instanceB>.service-now.com`.
+3. **Basic Auth Credentials**: user `hris.integration`, password. Attach it to the connection. Blur the password in the edit.
+   Line: "The password lives in the credential store. It's never in the flow, never in a script."
+4. Action Designer → **Create HRIS Leave** (scope: the same scope as the Ep 2 flow, **Human Resources: Core** ⚠️, or global; if
+   the flow can't see the action, that's a scope problem).
+   - Inputs: the six contract fields.
+   - REST step: Connection = *Use Connection Alias* `HRIS Leave`, resource path `/api/<namespace>/hris_leave/leave`,
+     method POST, header `Content-Type: application/json`, body = JSON built from the inputs.
+   - ⚠️ Set the REST step to **not fail the action on a non-2xx** (look for an error-handling option on the step) so the
+     flow can read the status code. If your release has no such option, wrap the call in the flow's error handling.
+   - Script step to parse the body → outputs `status_code`, `hris_number`, `error_message`.
+
+**3.2 Path B: REST Message + Script step**
+1. System Web Services → Outbound → **REST Message** `HRIS Leave`, endpoint
+   `https://<instanceB>.service-now.com/api/<namespace>/hris_leave/leave`. Authentication type *Basic*, with a Basic Auth
+   profile (`hris.integration`). HTTP Method `create` = POST, header `Content-Type: application/json`.
+2. Action **Create HRIS Leave**, Script step:
+```javascript
+(function execute(inputs, outputs) {
+    var payload = {
+        employee_id: inputs.employee_id, leave_type: inputs.leave_type,
+        start_date: inputs.start_date, end_date: inputs.end_date,
+        days_taken: inputs.days_taken, approval_reference: inputs.approval_reference
+    };
+    try {
+        var rm = new sn_ws.RESTMessageV2('HRIS Leave', 'create');
+        rm.setRequestBody(JSON.stringify(payload));
+        rm.setHttpTimeout(30000);
+        var res = rm.execute();
+        outputs.status_code = res.getStatusCode();         // 0 if no HTTP response (timeout / DNS)
+        var text = res.getBody() || '';
+        var body = {};
+        try { body = JSON.parse(text); } catch (e) { body = {}; }
+        // Scripted REST may wrap the body as { result: {...} } ⚠️ check on the first call
+        var data = body.result || body;
+        outputs.hris_number = data.number || '';
+        outputs.error_message = data.error || (outputs.status_code >= 300 || outputs.status_code === 0 ? res.getErrorMessage() || text : '');
+    } catch (ex) {
+        outputs.status_code = 0;
+        outputs.error_message = 'Call failed: ' + ex.message;
+    }
+})(inputs, outputs);
+```
+
+**3.3 Getting the leave values in the flow.** In the Ep 2 flow, before the action, add **Get Catalog Variables** on the
+trigger's HR case (template: the Leave Request record producer). ⚠️ Check this action offers your record producer for the HR
+case. If not, use a small Script step that reads `current.variables` (the HR case record's variables).
+
+**3.4 Change the Ep 2 flow (approved branch only).** Today: *Approved → Update Record: Closed Complete + comment.* New:
+```
+If approved
+ ├─ Get Catalog Variables
+ ├─ Create HRIS Leave (inputs from variables + Subject person.Email + case Number)
+ ├─ If status_code is 201 or 200
+ │    └─ Update Record: work note "Recorded in HRIS: <hris_number>", comment "Your leave is approved and recorded",
+ │       state Closed Complete
+ └─ Else
+      └─ Update Record: work note "HRIS update failed (<status_code>): <error_message>",
+         assignment group HR Total Rewards, state stays open (Work in Progress)
+Else (rejected) - unchanged from Ep 2
+```
+Line to say: "The manual step from Episode 2 isn't gone. It's now the fallback: if the HRIS call fails, the case goes to HR
+exactly like before."
+- Optional: a `u_hris_reference` field on the case. ⚠️ The HR case table is in a scoped app, so adding a field from another
+  scope can be blocked. The work note is enough for the video; skip the field unless it's quick on your instance.
+
+**3.5 Demo (end of 3.1).** Submit a leave as a user with a manager. The manager approves. On A: work note with `HRL…`
+and the case is closed. Switch to B: the record exists with the same values. Show the **Flow execution** details with the
+REST call's status 201.
+
+---
+
+## 4. Errors and retry (3.2, ~7 min)
+Show three failures on purpose, one per class:
+1. **401:** change the credential password on A → run → work note "(401)", case open with HR Total Rewards. Fix the password.
+2. **400:** submit a leave with end date before start date (or temporarily send `days_taken` empty) → "(400) end_date is
+   before start_date". Line: "Never retry a 400. It will fail the same way every time; a person has to fix the data."
+3. **B down / 5xx:** temporarily change the endpoint to a wrong path (that gives a 4xx), or better, make the B script throw
+   ⚠️, then show one retry.
+   - Retry design: in the flow, if status is 0 or ≥ 500, **Wait 1 minute → call again once**. It's safe only because of
+     the 200 "already recorded" rule on B.
+   - ⚠️ Some releases have retry settings on the REST step / connection. Show them if present, but the flow-level retry
+     works everywhere.
+
+## 5. OAuth 2.0 (3.2, ~8 min)
+**Why:** a long-lived password isn't sent on every call. Tokens expire and can be revoked, and you rotate a secret without
+touching the user.
+
+**Grant choice:** **client credentials**. It's machine to machine, with no user password at all. Verified ✅: inbound
+client credentials is supported from the Washington DC release, off by default, and turned on with system property
+`glide.oauth.inbound.client.credential.grant_type.enabled = true`, plus the **OAuth Application User** field on the OAuth
+entity. Your PDIs are on a current release, so this applies. Fallback if it gives 401: password grant with `hris.integration`.
+
+**Instance B (token issuer):**
+1. Switch to **Global** scope. Create the system property above (type true|false, value true). Role needed: `oauth_admin`.
+2. System OAuth → Application Registry → New → *Create an OAuth API endpoint for external clients*: name `HRSD client`.
+   Note the Client ID; let the Client Secret generate. **Blur the secret.**
+3. Configure the form to add **OAuth Application User** and set it to `hris.integration`. The token then acts as that
+   user, so the role check on the API still applies.
+4. Token URL: `https://<instanceB>.service-now.com/oauth_token.do`.
+
+**Instance A (client):**
+- **Path A:** System OAuth → Application Registry → New → *Connect to a third party OAuth Provider*. Enter the Client ID and
+  secret from B, Default Grant type **Client Credentials**, Token URL as above. Then create an **OAuth 2.0 Credentials**
+  record with that profile and **replace the Basic Auth credential on the alias** with it.
+- **Path B:** same OAuth provider record. Then on the REST Message, set Authentication type **OAuth 2.0** with the matching
+  OAuth profile.
+- ⚠️ On the OAuth credential / REST Message, get a token once (**Get OAuth Token** link) to confirm it before running the flow.
+
+**The point on camera:** run the same leave request again, and it gets 201. "The flow didn't change. The action didn't change.
+Only the credential did."
+
+Then show the token in **System OAuth → Manage Tokens** on B and revoke it. The next call fetches a new one automatically
+⚠️ (check this on your instance before saying it).
+
+## 6. Recap + bridge (1 min)
+Contract → API on B → integration user → alias + Basic Auth → action → flow → errors + safe retry → OAuth 2.0 swap.
+Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers).
+
+---
+
+## Prep checklist
+- [ ] Both PDIs awake: log in to A and B the day before and again an hour before recording
+- [ ] ❓ Answer the questions below
+- [ ] B: auto-number added; `u_approval` (not `u_new_field_1`); choice values for leave type match A
+- [ ] B: integration user + role, API built, Explorer test 201 then 200, test records deleted
+- [ ] A: REST step available? → Path A or Path B decided
+- [ ] A: Get Catalog Variables shows your record producer on the HR case
+- [ ] B: client-credentials property tested with one token call **before** recording 3.2
+- [ ] Copy the Ep 2 flow first (or note its current version) so you can roll back
+- [ ] Recording: browser zoom 125–150%, record a 1920×1080 window (not the full 4K screen), hide bookmarks bar
+- [ ] Never show passwords or client secrets; I'll blur them, but avoid lingering on those fields
+- [ ] Instance badges A/B on every switch (I add them in the edit)
+- [ ] Brand rule: only "ServiceNow Simplified" on screen; B is "Mock HRIS"
+- [ ] Mention once: Ep 2's case short description bug ("…for System Administrator") is fixed. Fix it in the record producer
+      script first (e.g. `current.short_description = 'Leave request for ' + producer.subject_person.getDisplayValue();` ⚠️ test)
+
+## Questions for KB before I write the script and deck
+1. **REST step:** does Action Designer on Instance A show a **REST** step? (decides Path A or B)
+2. **Field names on B:** the exact column names of *Request Status* and *Approval* (Table → Columns, or Form Builder field
+   properties).
+3. **Leave type values:** the choice **values** on A's leave type variable, and on B's `u_leave_type`.
+4. **Split:** OK to make Ep 3 two videos (3.1 Basic Auth, 3.2 errors + OAuth)?
 
 ## Short ideas from this episode
-1. "Never put credentials in a script — use a Connection & Credential alias"
-2. "Basic Auth → OAuth 2.0 without touching the flow"
-3. "Don't retry a 400" (error-handling rule of thumb)
+1. "Never put a password in a script: Connection & Credential aliases" (3.1)
+2. "Your retry just created the leave twice" (the idempotency rule, 3.2)
+3. "Don't retry a 400" (3.2)
+4. "Basic Auth → OAuth 2.0 without touching the flow" (3.2)
+
+## Sources checked (16 Dec 2026)
+- Inbound client credentials: [Client Credentials](https://www.servicenow.com/docs/r/8yND1KuvF7tjP~F577YThQ/AEoiXu_obRnyp4EWAJnxPg),
+  [Create the Client Credentials system property](https://www.servicenow.com/docs/r/platform-security/authentication/create-cc-sys-prop.html),
+  [Community: inbound client credentials with Washington](https://www.servicenow.com/community/developer-blog/up-your-oauth2-0-game-inbound-client-credentials-with-washington/bc-p/3002074)
+- REST step needs IntegrationHub: [Integration steps](https://www.servicenow.com/docs/r/zurich/integrate-applications/integration-hub/integration-steps.html),
+  [Community: REST step not available](https://www.servicenow.com/community/developer-forum/rest-step-is-not-available-in-flow-designer/m-p/2883287),
+  [Community: IntegrationHub Starter on developer instance](https://www.servicenow.com/community/workflow-automation-forum/integrationhub-starter-plugin-not-available-in-developer/m-p/3502308)
+- Aliases: [Explore credentials, connections, and aliases](https://www.servicenow.com/docs/r/platform-security/connections-and-credentials/credentials-connections-alias.html)
+- RESTMessageV2: [RESTMessageV2 API](https://docs.servicenow.com/bundle/washingtondc-api-reference/page/app-store/dev_portal/API_reference/RESTMessageV2/concept/c_RESTMessageV2API.html)

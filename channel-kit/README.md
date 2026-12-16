@@ -78,8 +78,8 @@ The tools expect `venv/`, `voice/`, `asr/` next to them (the scratchpad layout u
 
 ## HRSD demo architecture (two ServiceNow instances)
 - **Instance A — HRSD:** record producer, approval flow, HR Case, audit trail (Episodes 1, 2, 4, 5).
-- **Instance B — Mock HRIS:** a second ServiceNow instance standing in for the client's Workday / SAP. Scoped app
-  **HRIS Leave** + **HRIS Leave table** (system of record). Always call it "Mock HRIS" on screen.
+- **Instance B — Mock HRIS:** a second ServiceNow instance standing in for the client's Workday / SAP. Global table
+  `u_hris_leave_management` with `u_` fields (system of record). Always call it "Mock HRIS" on screen.
 - Episode 2: the HR team enters the row on B **by hand**. No auth set up yet (by design).
-- Episode 3: Scripted REST API + integration user on B; Connection & Credential alias on A, first **Basic Auth**, then **OAuth 2.0**.
+- Episode 3: Scripted REST API + integration user on B; Connection & Credential alias on A, first **Basic Auth**, then **OAuth 2.0**. Prep pack: `channel-kit/hrsd-episode3/HRSD_Episode3_Outline.md` (v2).
 - Show `hrsd-episode2/overlays/overlay_instance_*.png` top-right whenever the video switches instance.
