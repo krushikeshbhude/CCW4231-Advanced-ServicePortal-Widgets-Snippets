@@ -10,7 +10,7 @@ Publish order: **1 → 2 → 3**, 1–2 days apart. Space them from the voice-9 
 ---
 
 ## SHORT 1: Awaiting Acceptance fix (40 s)
-**File:** `short1_awaiting_acceptance.mp4` (+ `_cover.jpg`)
+**File:** `short1_awaiting_acceptance.mp4` (+ `_thumb.jpg` = custom thumbnail)
 
 **Title (pick one):**
 1. ✅ `HR Case Stuck in Awaiting Acceptance? One Case Option Fixes It (ServiceNow HRSD)`
@@ -41,7 +41,7 @@ When WOULD you keep user acceptance on? I'd keep it for cases where the employee
 ---
 
 ## SHORT 2: Find the flow run for one HR case (39 s)
-**File:** `short2_flow_executions.mp4` (+ `_cover.jpg`)
+**File:** `short2_flow_executions.mp4` (+ `_thumb.jpg` = custom thumbnail)
 
 **Title (pick one):**
 1. ✅ `Which Flow Run Belongs to This HR Case? (ServiceNow Flow Designer Debugging)`
@@ -71,7 +71,7 @@ What's the first thing you check when a flow doesn't do what you expected? 👇
 ---
 
 ## SHORT 3: Record producer variable not reaching the case (34 s)
-**File:** `short3_record_producer_mapping.mp4` (+ `_cover.jpg`)
+**File:** `short3_record_producer_mapping.mp4` (+ `_thumb.jpg` = custom thumbnail)
 
 **Title (pick one):**
 1. ✅ `Record Producer Variable Not Reaching the HR Case? 2 Fixes (ServiceNow)`
@@ -103,5 +103,6 @@ Variable name or script: which one do you use on projects? 👇
 ---
 
 ## Before publishing (KB)
+- **Thumbnails** (`*_thumb.jpg`, 1080×1920, built by `channel-kit/tools/shorts/ep2_clip_thumbs.py`): in the YouTube **mobile app** at upload, tap the pencil on the thumbnail → *Add* → pick the `_thumb.jpg`. Studio on desktop doesn't offer custom Short thumbnails. Key text sits in the centre so the feed crop keeps it.
 - Watch each once on a phone. #2 and #3 are trimmed harder (fillers and pauses cut; #3 joins two moments), so flag any cut that sounds abrupt.
 - Brand scan done on captions and frames: only ServiceNow Simplified is shown.

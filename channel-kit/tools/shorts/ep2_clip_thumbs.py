@@ -1,0 +1,90 @@
+"""Cover thumbnails (1080x1920, PPT style) for the 3 Ep 2 clip Shorts.
+
+Usage: python ep2_clip_thumbs.py <kit> <shorts_out_dir>
+Grabs a screen frame from each rendered Short (screen area y=400..1480), zooms the key region,
+and lays it under a big hook. Key text stays in the centre 1080x1350 so the feed crop keeps it.
+"""
+import subprocess, sys, os
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+KIT, OUT = sys.argv[1], sys.argv[2]
+NAVY, GREEN, AMBER, GREY, LIGHT = (30, 39, 97), (78, 158, 95), (245, 197, 24), (90, 96, 110), (229, 231, 235)
+FONT = '/usr/share/fonts/truetype/crosextra/Carlito-'
+def f(size, w='Bold'): return ImageFont.truetype(FONT + w + '.ttf', size)
+
+THUMBS = {
+    'short1_awaiting_acceptance': dict(
+        t=31, box=(470, 450, 1080, 630),          # case options dropdown (in 1080x1080 screen area)
+        lines=[('Approved...', NAVY, None), ("but the case", NAVY, None), ("WON'T CLOSE?", NAVY, AMBER)],
+        pill='1 case option fixes it'),
+    'short2_flow_executions': dict(
+        t=26, box=(0, 110, 1080, 280),            # executions list with Source record column
+        lines=[('Which flow run', NAVY, None), ('belongs to', NAVY, None), ('THIS case?', NAVY, AMBER)],
+        pill='Executions + Source record'),
+    'short3_record_producer_mapping': dict(
+        t=26, box=(0, 40, 720, 140),              # record producer script line
+        lines=[('Variable', NAVY, None), ('NOT reaching', NAVY, AMBER), ('the HR case?', NAVY, None)],
+        pill='2 fixes, 1 line of script',
+        code='current.opened_for =\n  producer.subject_person;'),
+}
+
+def grab(name, t):
+    png = os.path.join(OUT, f'_{name}_thumbsrc.png')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', os.path.join(OUT, name + '.mp4'),
+                    '-frames:v', '1', '-vf', 'crop=1080:1080:0:400', png], check=True)
+    return Image.open(png).convert('RGB')
+
+def card(img, w):
+    h = round(img.height * w / img.width)
+    return img.resize((w, h), Image.LANCZOS)
+
+def make(name, c):
+    W, H = 1080, 1920
+    page = Image.new('RGB', (W, H), 'white'); dp = ImageDraw.Draw(page)
+    im = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(im)
+    dp.rectangle([940, 60, 980, 100], fill=AMBER); dp.rectangle([992, 60, 1032, 100], fill=GREEN)
+    dp.text((60, 66), 'HRSD · LEAVE REQUEST SERIES', font=f(34), fill=GREY)
+    # body is drawn from y=0, then centred between the label and the logo
+    y = 10
+    for txt, col, hl in c['lines']:
+        fn = f(132)
+        tw = d.textlength(txt, font=fn)
+        x = (W - tw) / 2
+        if hl:
+            d.rounded_rectangle([x - 24, y - 6, x + tw + 24, y + 150], radius=18, fill=hl)
+        d.text((x, y), txt, font=fn, fill=col)
+        y += 160
+    d.rectangle([390, y + 20, 540, y + 32], fill=GREEN); d.rectangle([540, y + 20, 690, y + 32], fill=AMBER)
+    y += 80
+    # screenshot card
+    shot = card(grab(name, c['t']).crop(c['box']), 960)
+    if c.get('code'):
+        cw = Image.new('RGB', (960, 300), (250, 246, 225)); cd = ImageDraw.Draw(cw)
+        cd.multiline_text((40, 50), c['code'], font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', 56),
+                          fill=NAVY, spacing=30)
+        shot = cw
+    x0 = (W - shot.width) // 2
+    sh = Image.new('RGBA', (shot.width + 60, shot.height + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([30, 30, shot.width + 30, shot.height + 30], radius=20, fill=(0, 0, 0, 90))
+    sh = sh.filter(ImageFilter.GaussianBlur(14))
+    im.paste(sh, (x0 - 22, y - 18), sh)
+    im.paste(shot, (x0, y))
+    d.rounded_rectangle([x0 - 6, y - 6, x0 + shot.width + 6, y + shot.height + 6], radius=14, outline=AMBER, width=8)
+    y += shot.height + 70
+    # answer pill
+    fn = f(58); tw = d.textlength(c['pill'], font=fn)
+    d.rounded_rectangle([(W - tw) / 2 - 40, y, (W + tw) / 2 + 40, y + 100], radius=50, fill=GREEN)
+    d.text((W / 2, y + 50), c['pill'], font=fn, fill='white', anchor='mm')
+    body_h = y + 110
+    top = 150 + (1580 - 150 - body_h) // 2
+    page.paste(im.crop((0, 0, W, body_h)), (0, top))
+    im = page
+    # logo
+    logo = Image.open(os.path.join(KIT, 'brand/logo.png')).convert('RGBA')
+    logo = logo.resize((360, round(logo.height * 360 / logo.width)), Image.LANCZOS)
+    im.paste(logo, ((W - 360) // 2, H - logo.height - 90), logo)
+    out = os.path.join(OUT, name + '_thumb.jpg')
+    im.save(out, quality=92); print(out, top, body_h)
+
+for n, c in THUMBS.items():
+    make(n, c)
