@@ -30,7 +30,7 @@ Instance A (HRSD)                                       Instance B (Mock HRIS)
 HR case approved ──► Flow: Leave Request Approval        Scripted REST API  POST /leave
                      └─ action "Create HRIS Leave" ──►   └─ inserts u_hris_leave_management
                         (alias: Basic → OAuth 2.0)   ◄── 201 { number, sys_id }
-HR case ◄── work note "Recorded in HRIS: HRL0001001" + close
+HR case ◄── work note "Recorded in HRIS: HRIS0001001" + close
 ```
 Line to say: "Instance B stands in for Workday or SAP. On a real project their API already exists; we build it so you can
 see both sides."
@@ -66,12 +66,12 @@ the leave twice.
 
 **2.1 Table additions (prep, can be off camera)**
 - ⚠️ Add an **auto-number** so B has a human-readable reference: open the table record for `u_hris_leave_management`,
-  go to the **Controls** tab, tick Auto-number, use prefix `HRL`. A `Number` field is added.
+  go to the **Controls** tab, tick Auto-number, use prefix `HRIS`. A `Number` field is added.
 - ✅ Confirmed from KB's screenshot (16 Dec): `u_employee_id`, `u_leave_type` (choice), `u_start_date`, `u_end_date`,
   `u_days_taken`, `u_approval` (string), `u_approval_reference`, and **`u_request_statue`** (choice, label "Request Statue").
 - ✅ Typo fixed: **Request Status** / `u_request_status` (choice): 100 Leave requested · 200 Leave approved ·
   300 Leave rejected · 400 Leave cancelled. The API writes **200** (it's only called after approval).
-- ✅ **Number** / `u_number` added. ⚠️ Confirm the table's **Controls** tab has Auto-number ticked (prefix `HRL`): open a
+- ✅ **Number** / `u_number` added. ⚠️ Confirm the table's **Controls** tab has Auto-number ticked (prefix `HRIS`): open a
   *new* record and the number should be pre-filled. Existing records stay empty; that's normal.
 - Employee ID stays a **string with the email**, not a reference to sys_user. Even though both PDIs have the same demo users,
   a real HRIS never shares sys_ids with ServiceNow, so a business key (email / employee number) is the honest pattern.
@@ -244,7 +244,7 @@ exactly like before."
 - Optional: a `u_hris_reference` field on the case. ⚠️ The HR case table is in a scoped app, so adding a field from another
   scope can be blocked. The work note is enough for the video; skip the field unless it's quick on your instance.
 
-**3.5 Demo (end of 3.1).** Submit a leave as a user with a manager. The manager approves. On A: work note with `HRL…`
+**3.5 Demo (end of 3.1).** Submit a leave as a user with a manager. The manager approves. On A: work note with `HRIS…`
 and the case is closed. Switch to B: the record exists with the same values. Show the **Flow execution** details with the
 REST call's status 201.
 
@@ -303,7 +303,7 @@ Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers
 - [ ] Both PDIs awake: log in to A and B the day before and again an hour before recording
 - [x] Questions answered (16 Dec)
 - [x] B: `u_request_status` recreated (100–400), `u_number` added
-- [ ] B: auto-number ticked on the Controls tab (new record shows HRL…)
+- [ ] B: auto-number ticked on the Controls tab (new record shows HRIS…)
 - [ ] A: leave type variable values are 100 / 200 / 300 / 400 like B
 - [ ] Turn off "show field names" (the column-name pills) before recording, unless you want them on screen
 - [ ] B: integration user + role, API built, Explorer test 201 then 200, test records deleted
