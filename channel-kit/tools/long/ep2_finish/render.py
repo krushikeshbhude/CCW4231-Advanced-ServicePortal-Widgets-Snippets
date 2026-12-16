@@ -116,9 +116,19 @@ def audio():
     print('audio done', N / sr)
 
 def concat():
-    segs = sorted(f for f in os.listdir('seg') if f.endswith('.mp4'))
-    open('list.txt', 'w').write(''.join(f"file 'seg/{f}'\n" for f in segs))
-    subprocess.run('ffmpeg -v error -y -f concat -safe 0 -i list.txt -i final_audio.wav -map 0:v -map 1:a '
+    # The concat demuxer dropped 89 frames on this project (3 s A/V drift by the end), so join the
+    # segments as raw Annex-B H.264 and mux at a fixed 30 fps instead. Every frame is kept.
+    # End screen: the delivered v2 replaces the last segment with one that switches to endcard.png
+    # (endcard.py) for the final 626 frames; copy it over seg/0353.mp4 before running this.
+    segs = sorted(f for f in os.listdir('seg') if f.endswith('.mp4') and '_' not in f)
+    if os.path.exists('all.h264'):
+        os.remove('all.h264')
+    with open('all.h264', 'ab') as out:
+        for f in segs:
+            out.write(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'seg/{f}', '-c:v', 'copy',
+                                      '-bsf:v', 'h264_mp4toannexb', '-f', 'h264', '-'],
+                                     capture_output=True, check=True).stdout)
+    subprocess.run('ffmpeg -v error -y -r 30 -f h264 -i all.h264 -i final_audio.wav -map 0:v -map 1:a '
                    '-c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart HRSD_Ep2_final.mp4',
                    shell=True, check=True)
 

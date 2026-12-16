@@ -59,5 +59,19 @@ In your real projects, where does leave data actually live: Workday, SAP, Succes
 ## Before publishing
 - [ ] Watch the hook (0:00–0:18) and two or three zoomed sections.
 - [ ] Chapters: the first must be 0:00 (it is). Check the YouTube progress bar splits correctly.
-- [ ] End screen: Ep 1.2 + Subscribe. Cards: Ep 1.2 at 0:26, Ep 2 Shorts.
+- [ ] Upload **`HRSD_Ep2_final_v2.mp4`**, not v1. v2 is identical except the last 20.9 s, which is an end-screen layout
+      (text on the left, a "Watch next" frame and a "Subscribe" circle on the right as guides).
+- [ ] **Subtitles:** Studio → Subtitles → English → Add → Upload file → *With timing* → `HRSD_Ep2_final.en.srt`.
+      Set the video language to English first. Skim the first minute and the chapter starts after upload.
+- [ ] **End screen** (Studio → Editor → End screen), all elements from **39:15** to the end (YouTube allows up to 20 s):
+  - Video element on the "Watch next" frame: **Ep 1.2** for now (or "Best for viewer"). Switch it to **Ep 3.1** when it's live.
+  - Subscribe element on the circle.
+  - Elements are placed by hand, so drag them onto the guides; the guides are only outlines and look fine if slightly off.
+- [ ] **Cards** (max 5; each shows a small teaser at the time):
+  | Time | Card | Why |
+  |---|---|---|
+  | 0:26 | Playlist: HR Leave Request series | "start from Episode 1" |
+  | 12:04 | Ep 2 Short A (no-manager guard) | same topic, 35 s recap |
+  | 21:02 | Ep 1.1 (record producer) | the Requested For fix is in the Ep 1 record producer |
+  | 37:22 | Ep 1.2 | client scripts, for viewers who skipped it |
 - [ ] After it's live: set it as the Related video on Ep 2 Shorts A, B and C.

@@ -401,6 +401,10 @@ That's part one. See you in part two.
 
 ## PART 3: PRODUCTION NOTES
 
+- **End screen:** keep talking or hold the recap slide for **~20 s after your last line**. I replace those last 20 s
+  with the end-screen card (`channel-kit/tools/long/ep2_finish/endcard.py`), with space for YouTube's video + subscribe elements.
+- **Subtitles:** I generate an English `.srt` from the final cut (`tools/long/transcribe.py` + `make_srt.py`) with
+  ServiceNow terms corrected; you upload it in Studio → Subtitles.
 - **Blur list:** the integration user's password field, the Basic Auth credential password, any PDI admin password.
 - **Overlays:** A/B badge on every switch (I add them in the edit, like Ep 2).
 - **Zoom-ins I'll add:** the base API path, the Security tab, each script while you explain it, the REST step's alias
