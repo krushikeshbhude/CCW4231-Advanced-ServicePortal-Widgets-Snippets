@@ -28,6 +28,8 @@
 - [ ] REST step visible in Action Designer ✅ (you confirmed)
 - [ ] A test employee **with** a manager, both with an **email** on their user record
 - [ ] ⚠️ **Get Catalog Variables** on the HR case lists your Leave Request record producer's variables (test once)
+- [ ] ⚠️ Check what the **leave duration** variable holds on a submitted case: it must be a whole number like `3`. If it's `3 days`
+      or `2.5`, B answers 400 (by design). Tell me and I'll adjust the action.
 - [ ] Optional quick fix from Ep 2: short description "…for System Administrator". If you fix it, mention it in one line
       in the recap section (line provided)
 
@@ -46,7 +48,7 @@
 record is there]**
 
 Last episode ended with someone in HR typing the leave into the HRIS by hand. Today that step disappears. The manager clicks
-approve, and two seconds later the leave is in the HRIS, and the HR case has the HRIS number written on it. Nobody typed anything.
+approve, and a few seconds later the leave is in the HRIS, and the HR case has the HRIS number written on it. Nobody typed anything.
 
 That's a real REST integration between two systems, and by the end of this video you'll have built both sides of it.
 
@@ -71,7 +73,7 @@ application, end to end, the way you'd build it on a real project. If you're new
 > 4. Today, ServiceNow sends it automatically.
 
 Why does that manual step matter? Because it's where things go wrong on real projects. Someone's on holiday, the leave never
-gets recorded, and payroll pays the wrong amount. Every manual copy between two systems is a place for that to happen.
+gets recorded, and payroll can pay the wrong amount. Every manual copy between two systems is a place for that to happen.
 
 ---
 
@@ -115,7 +117,7 @@ Second, dates go as year-month-day. Never send dates in a user's display format 
 > **SLIDE VO · slide 5** (`slide5`)
 > 1. The caller is never an admin. It's an integration user that can't log in to the screen.
 > 2. It gets one role, and that role can do one thing: call this API.
-> 3. If the password ever leaks, that's all an attacker gets.
+> 3. If the password ever leaks, the attacker gets a user that can't log in, with almost no rights.
 
 First, a role. I'll call it `u_hris_integration`. No other roles inside it.
 
@@ -148,7 +150,9 @@ Resource name: `Create leave`. HTTP method: **POST**. Relative path: `/leave`.
 *⚠️ Check what your release shows here before recording.* Requires authentication is ticked: no anonymous calls.
 Requires ACL authorization is ticked, and I'm creating an ACL so only our integration role can call it.
 
-**[Create REST_Endpoint ACL requiring u_hris_integration, or pick it in the ACL field. Save]**
+**[Elevate role → security_admin first (creating ACLs needs it). Create a REST_Endpoint ACL requiring u_hris_integration, or pick it in the ACL field. Save]**
+
+One thing that catches people: creating an ACL needs the elevated security admin role, even as admin. Elevate first.
 
 **[Script field. Paste and walk through, don't type live]**
 
@@ -171,10 +175,10 @@ Requires ACL authorization is ticked, and I'm creating an ACL so only our integr
     if (['100', '200', '300', '400'].indexOf(String(body.leave_type)) < 0) {
         return fail(response, 400, 'Unknown leave_type: ' + body.leave_type);
     }
-    var days = parseInt(body.days_taken, 10);
-    if (isNaN(days) || days < 1) {
-        return fail(response, 400, 'days_taken must be a whole number of 1 or more');
+    if (!/^\d+$/.test(String(body.days_taken)) || parseInt(body.days_taken, 10) < 1) {
+        return fail(response, 400, 'days_taken must be a whole number of 1 or more');   // "2.5" is rejected, not cut to 2
     }
+    var days = parseInt(body.days_taken, 10);
 
     // One HRIS record per HR case: if it already exists, return it instead of creating a second one
     var existing = new GlideRecord('u_hris_leave_management');
@@ -262,6 +266,8 @@ second record.
 
 Name: `HRIS Leave`. Type: Connection and Credential. Save.
 
+*⚠️ Your action lives in the HR scope. If the REST step can't find this alias, check the alias's **Accessible from** setting (all application scopes), or create the alias in the same scope as the action. Test this off camera.*
+
 **[Related list: Connections → New → HTTP(s) Connection]**
 
 Name: `Mock HRIS`. Connection URL: Instance B's address, just the host, `https://` and the instance name. No path.
@@ -311,7 +317,7 @@ hand-typed JSON breaks. `JSON.stringify` never does.
 - HTTP method: POST.
 - Header: `Content-Type` = `application/json`.
 - Request body: the `payload` pill from step 1.
-- ⚠️ Error handling: set this step so a non-2xx response **doesn't stop the action**. We want to read the status code, not crash.
+- ⚠️ Error handling: we need a 4xx/5xx answer to reach step 3, not stop the action. **Test off camera:** temporarily set a wrong resource path, run the action with Test, and check step 3 ran with status 404. If the action stopped instead, look for the step's *If this step fails* setting (or the action's Error Evaluation) and set it to continue.
 
 **Step 3: a Script step, read the answer.** Inputs: the REST step's status code and response body.
 
@@ -322,7 +328,9 @@ hand-typed JSON breaks. `JSON.stringify` never does.
     data = data.result || data;             // Scripted REST wraps the body in "result"
     outputs.status_code = String(inputs.status_code);
     outputs.hris_number = data.number || '';
-    outputs.error_message = data.error || '';
+    var ok = outputs.status_code == '200' || outputs.status_code == '201';
+    // a 404 page or an empty 500 has no JSON "error", so keep a short piece of the raw body instead
+    outputs.error_message = ok ? '' : (data.error || String(inputs.response_body || 'no response body').substring(0, 200));
 })(inputs, outputs);
 ```
 Action outputs: `status_code`, `hris_number`, `error_message`. **[Save, Publish]**
