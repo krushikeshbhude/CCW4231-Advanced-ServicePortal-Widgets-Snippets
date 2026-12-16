@@ -214,12 +214,12 @@ def b_bug(img, t, p):
         d.rectangle([62, 620, 1018, 760], fill=(78, 30, 34))
         d.text((90, 640), "✗", font=tfont("✗", 40), fill=(255, 110, 110))
         d.text((140, 640), "ReferenceError:", font=font(32, "m"), fill=(255, 140, 140))
-        d.text((140, 690), "parsInt is not defined", font=font(32, "m"), fill=(255, 140, 140))
+        d.text((140, 690), "pareseInt is not defined", font=font(32, "m"), fill=(255, 140, 140))
     if p > 0.55:
-        d.text((90, 820), "Fix:  parsInt  →  parseInt", font=font(38, "m"), fill=(140, 230, 160))
+        d.text((90, 820), "Fix:  pareseInt  →  parseInt", font=font(38, "m"), fill=(140, 230, 160))
     d = ImageDraw.Draw(img)
     d.text((90, 1040), "Right-click → Inspect → Console", font=font(40), fill=NAVY)
-    d.text((90, 1100), "Illustrative error text", font=font(28, "i"), fill=GREYT)
+    d.text((90, 1100), "Real error from Ep 1.2", font=font(28, "i"), fill=GREYT)
 
 def b_result(img, t, p):
     header(img, "RESULT", "Mon → Fri = 5 days", p, kicker_color=GREEN)
