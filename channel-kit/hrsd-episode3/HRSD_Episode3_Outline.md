@@ -45,6 +45,7 @@ Request A → B (JSON):
 | `start_date`, `end_date` | Date variables, sent as `yyyy-MM-dd` | `u_start_date`, `u_end_date` |
 | `days_taken` | Leave duration variable | `u_days_taken` (integer) |
 | `approval_reference` | HR case number | `u_approval_reference` |
+| `approved_by` | Approver (Subject person → Manager → Email) | `u_approval` (string) |
 
 Responses:
 
@@ -66,9 +67,13 @@ the leave twice.
 **2.1 Table additions (prep, can be off camera)**
 - ⚠️ Add an **auto-number** so B has a human-readable reference: open the table record for `u_hris_leave_management`,
   go to the **Controls** tab, tick Auto-number, use prefix `HRL`. A `Number` field is added.
-- ❓ Confirm the column names of the two fields you added with Form Builder in Ep 2: **Request Status** (`u_request_status`?)
-  and **Approval** (it looked like `u_new_field_1` in the dialog). If it really is `u_new_field_1`, delete it and recreate it
-  as `u_approval` before Ep 3. A `u_new_field_1` on screen looks careless.
+- ✅ Confirmed from KB's screenshot (16 Dec): `u_employee_id`, `u_leave_type` (choice), `u_start_date`, `u_end_date`,
+  `u_days_taken`, `u_approval` (string), `u_approval_reference`, and **`u_request_statue`** (choice, label "Request Statue").
+- **Fix the typo before Ep 3:** column names can't be renamed, and `u_request_statue` would be typed on camera in the API
+  script. Delete the column and recreate it as **Request Status** / `u_request_status` (choice), with values e.g.
+  `recorded`, `cancelled` ❓. Only test data is lost.
+- `u_employee_id` currently holds a name ("Abel Tuter"). From Ep 3 the API writes the **email** instead: names aren't
+  unique. Say this on camera; it's a real-project point.
 
 **2.2 Role + integration user**
 - Role `u_hris_integration` (global; no other roles in it).
@@ -125,7 +130,8 @@ the leave twice.
     gr.setValue('u_end_date', body.end_date);
     gr.setValue('u_days_taken', days);
     gr.setValue('u_approval_reference', body.approval_reference);
-    // gr.setValue('u_request_status', 'recorded');   // ❓ use your real choice value
+    gr.setValue('u_approval', body.approved_by || '');
+    gr.setValue('u_request_status', 'recorded');   // ❓ use your real choice value (after recreating the field)
     var id = gr.insert();
     if (!id) {
         return fail(response, 500, 'Insert failed');
@@ -172,7 +178,7 @@ laptop with `-u hris.integration`). Delete the test records afterwards.
    Line: "The password lives in the credential store. It's never in the flow, never in a script."
 4. Action Designer → **Create HRIS Leave** (scope: the same scope as the Ep 2 flow, **Human Resources: Core** ⚠️, or global; if
    the flow can't see the action, that's a scope problem).
-   - Inputs: the six contract fields.
+   - Inputs: the six required contract fields + `approved_by` (optional).
    - REST step: Connection = *Use Connection Alias* `HRIS Leave`, resource path `/api/<namespace>/hris_leave/leave`,
      method POST, header `Content-Type: application/json`, body = JSON built from the inputs.
    - ⚠️ Set the REST step to **not fail the action on a non-2xx** (look for an error-handling option on the step) so the
@@ -189,7 +195,8 @@ laptop with `-u hris.integration`). Delete the test records afterwards.
     var payload = {
         employee_id: inputs.employee_id, leave_type: inputs.leave_type,
         start_date: inputs.start_date, end_date: inputs.end_date,
-        days_taken: inputs.days_taken, approval_reference: inputs.approval_reference
+        days_taken: inputs.days_taken, approval_reference: inputs.approval_reference,
+        approved_by: inputs.approved_by
     };
     try {
         var rm = new sn_ws.RESTMessageV2('HRIS Leave', 'create');
@@ -219,7 +226,7 @@ case. If not, use a small Script step that reads `current.variables` (the HR cas
 ```
 If approved
  ├─ Get Catalog Variables
- ├─ Create HRIS Leave (inputs from variables + Subject person.Email + case Number)
+ ├─ Create HRIS Leave (inputs from variables + Subject person.Email + Manager.Email + case Number)
  ├─ If status_code is 201 or 200
  │    └─ Update Record: work note "Recorded in HRIS: <hris_number>", comment "Your leave is approved and recorded",
  │       state Closed Complete
@@ -291,7 +298,8 @@ Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers
 ## Prep checklist
 - [ ] Both PDIs awake: log in to A and B the day before and again an hour before recording
 - [ ] ❓ Answer the questions below
-- [ ] B: auto-number added; `u_approval` (not `u_new_field_1`); choice values for leave type match A
+- [ ] B: auto-number added; `u_request_statue` recreated as `u_request_status`; choice values for leave type match A
+- [ ] Turn off "show field names" (the column-name pills) before recording, unless you want them on screen
 - [ ] B: integration user + role, API built, Explorer test 201 then 200, test records deleted
 - [ ] A: REST step available? → Path A or Path B decided
 - [ ] A: Get Catalog Variables shows your record producer on the HR case
@@ -306,8 +314,7 @@ Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers
 
 ## Questions for KB before I write the script and deck
 1. **REST step:** does Action Designer on Instance A show a **REST** step? (decides Path A or B)
-2. **Field names on B:** the exact column names of *Request Status* and *Approval* (Table → Columns, or Form Builder field
-   properties).
+2. ~~Field names on B~~ ✅ answered (screenshot). Still open: recreate `u_request_statue` as `u_request_status`, and its choice values.
 3. **Leave type values:** the choice **values** on A's leave type variable, and on B's `u_leave_type`.
 4. **Split:** OK to make Ep 3 two videos (3.1 Basic Auth, 3.2 errors + OAuth)?
 
