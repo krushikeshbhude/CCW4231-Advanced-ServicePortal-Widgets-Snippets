@@ -1,4 +1,4 @@
-"""Cover thumbnails (1080x1920, PPT style) for the Ep 2 clip Shorts.
+"""Cover thumbnails (1080x1920, PPT style) for the Ep 1 and Ep 2 clip Shorts (renders those whose MP4 is in <shorts_out_dir>).
 
 Usage: python ep2_clip_thumbs.py <kit> <shorts_out_dir>
 Grabs a screen frame from each rendered Short (screen area y=400..1480), zooms the key region,
@@ -34,6 +34,19 @@ THUMBS = {
         t=13, box=(140, 250, 950, 720),           # impersonate user dialog
         lines=[('Test it as the', NAVY, None), ('REAL', NAVY, AMBER), ('approver', NAVY, None)],
         pill='Impersonate, then approve'),
+    # Ep 1.1 / 1.2 clip Shorts (ep1_clip_shorts.py)
+    'ep11_hr_case_model': dict(
+        t=40, box=(150, 40, 930, 1000),           # full model diagram
+        lines=[('HR service', NAVY, None), ('vs RECORD', NAVY, AMBER), ('producer?', NAVY, None)],
+        pill='The HRSD model in 40 s', w=540),
+    'ep11_autopopulate_demo': dict(
+        t=27, box=(0, 180, 1080, 560),            # form: Manager + Location filled, Employee type empty
+        lines=[('Auto-populate', NAVY, None), ('NO script', NAVY, AMBER), ('needed', NAVY, None)],
+        pill='Manager + Location in 2 clicks'),
+    'ep12_console_typo': dict(
+        t=20, box=(0, 150, 1080, 450),            # console: ReferenceError pareseInt is not defined
+        lines=[('Client script', NAVY, None), ('BROKEN?', NAVY, AMBER), ('Check this', NAVY, None)],
+        pill='The browser console'),
 }
 
 def grab(name, t):
@@ -65,7 +78,7 @@ def make(name, c):
     d.rectangle([390, y + 20, 540, y + 32], fill=GREEN); d.rectangle([540, y + 20, 690, y + 32], fill=AMBER)
     y += 80
     # screenshot card
-    shot = card(grab(name, c['t']).crop(c['box']), 960)
+    shot = card(grab(name, c['t']).crop(c['box']), c.get('w', 960))
     if c.get('code'):
         cw = Image.new('RGB', (960, 300), (250, 246, 225)); cd = ImageDraw.Draw(cw)
         cd.multiline_text((40, 50), c['code'], font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', 56),
@@ -95,4 +108,5 @@ def make(name, c):
     im.save(out, quality=92); print(out, top, body_h)
 
 for n, c in THUMBS.items():
-    make(n, c)
+    if os.path.exists(os.path.join(OUT, n + '.mp4')):
+        make(n, c)
