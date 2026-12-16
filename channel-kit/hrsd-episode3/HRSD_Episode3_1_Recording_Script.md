@@ -2,7 +2,7 @@
 ## Episode 3.1: Connect HRSD to the HRIS over REST (Basic Auth)
 ### Recording script: everything in one file
 
-**Deck:** `HRSD_Episode3_1.pptx` (8 slides, coming next) · **Target length:** 22–28 min · **Two instances:** A = HRSD, B = Mock HRIS
+**Deck:** `HRSD_Episode3_1.pptx` (8 slides; 4K PNGs in `slides_3_1/`) · **Target length:** 22–28 min · **Two instances:** A = HRSD, B = Mock HRIS
 **Voice:** senior colleague explaining over coffee. **Part 2 of this episode (3.2):** errors, safe retry, OAuth 2.0.
 
 **How to read this file**
