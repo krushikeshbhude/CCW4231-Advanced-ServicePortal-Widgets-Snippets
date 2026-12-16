@@ -1,8 +1,8 @@
-"""Ep 2 clip Shorts: three 1080x1920 Shorts cut from KB's recorded Ep 2 (his own voice).
+"""Ep 2 clip Shorts: 1080x1920 Shorts cut from KB's recorded Ep 2 (his own voice).
 
 Usage: python ep2_clip_shorts.py <kit_dir> <work_dir> <src_4k.mp4> <final_audio.wav> <segs.jsonl> [clip ...]
 - Times below are on the FINAL Ep 2 timeline (HRSD_Ep2_final.mp4); OFFSETS map them to the 4K source
-  (from the finishing-pass EDL; all three clips sit in speed-1 sections, so the offset is constant).
+  (from the finishing-pass EDL; each kept range sits in a speed-1 section; per-range offsets where the EDL changes).
 - Audio comes from the cleaned final mix (−14 LUFS chain), video from the 4K source (sharp crops).
 - Each clip = word ranges (kept speech). Gaps between words > GAP_MAX are shortened to GAP_KEEP (jump cut).
 - Layout (PPT style): white, title band, 1080x1080 screen crop, burned captions, logo, end card.
@@ -49,6 +49,25 @@ CLIPS = {
         'crops': [(0, (300, 240, 1500)), (1773.0, (700, 500, 1600)), (1792.5, (150, 240, 1800))],
         'fix': {},
         'code': (1774.66, 1789.73, 'current.opened_for = producer.subject_person'),
+        'end': ['Full build:', 'HRSD Leave Request, Episode 2'],
+    },
+    'short4_trigger_condition': {
+        'offset': 98.57,
+        'title': ['Flow firing for every', 'HR case?'],
+        'sub': 'Add the HR service condition to the trigger',
+        'ranges': [(659.1, 664.8), (666.5, 672.0), (676.1, 681.6), (689.1, 693.8), (694.9, 700.9), (701.3, 707.9)],
+        'crops': [(0, (0, 240, 1700)), (676.0, (0, 300, 1700)), (701.0, (400, 400, 1760))],
+        'fix': {'HRST.': 'HRSD.', 'HRST': 'HRSD'},
+        'end': ['Full build:', 'HRSD Leave Request, Episode 2'],
+    },
+    'short5_impersonate_approver': {
+        'offset': {(1511.6, 1533.0): 180.4, (1534.3, 1542.8): 183.77, (1543.9, 1597.6): 186.87},
+        'title': ['Test the approval as', 'the real approver'],
+        'sub': 'Impersonate the manager, approve in the portal',
+        'ranges': [(1514.6, 1520.9), (1522.2, 1532.1), (1535.6, 1541.7), (1544.4, 1550.7), (1591.3, 1596.74)],
+        'crops': [(0, (0, 500, 1660)), (1522.0, (2160, 240, 1680)), (1527.5, (1000, 200, 1800)),
+                  (1535.0, (1400, 240, 1920)), (1591.0, (1300, 300, 1860))],
+        'fix': {},
         'end': ['Full build:', 'HRSD Leave Request, Episode 2'],
     },
 }

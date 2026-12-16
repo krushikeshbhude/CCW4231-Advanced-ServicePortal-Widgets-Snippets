@@ -1,4 +1,4 @@
-"""Cover thumbnails (1080x1920, PPT style) for the 3 Ep 2 clip Shorts.
+"""Cover thumbnails (1080x1920, PPT style) for the Ep 2 clip Shorts.
 
 Usage: python ep2_clip_thumbs.py <kit> <shorts_out_dir>
 Grabs a screen frame from each rendered Short (screen area y=400..1480), zooms the key region,
@@ -26,6 +26,14 @@ THUMBS = {
         lines=[('Variable', NAVY, None), ('NOT reaching', NAVY, AMBER), ('the HR case?', NAVY, None)],
         pill='2 fixes, 1 line of script',
         code='current.opened_for =\n  producer.subject_person;'),
+    'short4_trigger_condition': dict(
+        t=36.5, box=(0, 180, 1080, 470),          # trigger: table + "HR service is leave" condition
+        lines=[('Flow firing for', NAVY, None), ('EVERY', NAVY, AMBER), ('HR case?', NAVY, None)],
+        pill='Add 1 trigger condition'),
+    'short5_impersonate_approver': dict(
+        t=13, box=(140, 250, 950, 720),           # impersonate user dialog
+        lines=[('Test it as the', NAVY, None), ('REAL', NAVY, AMBER), ('approver', NAVY, None)],
+        pill='Impersonate, then approve'),
 }
 
 def grab(name, t):
