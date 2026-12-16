@@ -103,6 +103,6 @@ Variable name or script: which one do you use on projects? 👇
 ---
 
 ## Before publishing (KB)
-- **Thumbnails** (`*_thumb.jpg`, 1080×1920, built by `channel-kit/tools/shorts/ep2_clip_thumbs.py`): in the YouTube **mobile app** at upload, tap the pencil on the thumbnail → *Add* → pick the `_thumb.jpg`. Studio on desktop doesn't offer custom Short thumbnails. Key text sits in the centre so the feed crop keeps it.
+- **Thumbnails** (`*_thumb.jpg`, 1080×1920, built by `channel-kit/tools/shorts/ep2_clip_thumbs.py`): in the YouTube **mobile app** at upload, tap the pencil on the thumbnail → *Add* → pick the `_thumb.jpg`. (custom Short thumbnails are a mobile-app upload option; if you don't see it, pick a frame instead). Key text sits in the centre so the feed crop keeps it.
 - Watch each once on a phone. #2 and #3 are trimmed harder (fillers and pauses cut; #3 joins two moments), so flag any cut that sounds abrupt.
 - Brand scan done on captions and frames: only ServiceNow Simplified is shown.
