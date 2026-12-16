@@ -41,7 +41,7 @@ Request A → B (JSON):
 | Field | Taken from on A | Written on B |
 |---|---|---|
 | `employee_id` | Subject person → Email ⚠️ demo users have email; employee number is often empty | `u_employee_id` |
-| `leave_type` | Leave type variable (choice **value**, not label) | `u_leave_type` (choice values must match ❓) |
+| `leave_type` | Leave type variable (choice **value**, not label) | `u_leave_type`: 100 Annual · 200 Casual · 300 Sick · 400 Flexi ✅ (A's variable values must match ⚠️) |
 | `start_date`, `end_date` | Date variables, sent as `yyyy-MM-dd` | `u_start_date`, `u_end_date` |
 | `days_taken` | Leave duration variable | `u_days_taken` (integer) |
 | `approval_reference` | HR case number | `u_approval_reference` |
@@ -69,9 +69,12 @@ the leave twice.
   go to the **Controls** tab, tick Auto-number, use prefix `HRL`. A `Number` field is added.
 - ✅ Confirmed from KB's screenshot (16 Dec): `u_employee_id`, `u_leave_type` (choice), `u_start_date`, `u_end_date`,
   `u_days_taken`, `u_approval` (string), `u_approval_reference`, and **`u_request_statue`** (choice, label "Request Statue").
-- **Fix the typo before Ep 3:** column names can't be renamed, and `u_request_statue` would be typed on camera in the API
-  script. Delete the column and recreate it as **Request Status** / `u_request_status` (choice), with values e.g.
-  `recorded`, `cancelled` ❓. Only test data is lost.
+- ✅ Typo fixed: **Request Status** / `u_request_status` (choice): 100 Leave requested · 200 Leave approved ·
+  300 Leave rejected · 400 Leave cancelled. The API writes **200** (it's only called after approval).
+- ✅ **Number** / `u_number` added. ⚠️ Confirm the table's **Controls** tab has Auto-number ticked (prefix `HRL`): open a
+  *new* record and the number should be pre-filled. Existing records stay empty; that's normal.
+- Employee ID stays a **string with the email**, not a reference to sys_user. Even though both PDIs have the same demo users,
+  a real HRIS never shares sys_ids with ServiceNow, so a business key (email / employee number) is the honest pattern.
 - `u_employee_id` currently holds a name ("Abel Tuter"). From Ep 3 the API writes the **email** instead: names aren't
   unique. Say this on camera; it's a real-project point.
 
@@ -118,7 +121,7 @@ the leave twice.
     existing.query();
     if (existing.next()) {
         response.setStatus(200);
-        response.setBody({ number: existing.getValue('number'), sys_id: existing.getUniqueValue(), duplicate: true });
+        response.setBody({ number: existing.getValue('u_number'), sys_id: existing.getUniqueValue(), duplicate: true });
         return;
     }
 
@@ -131,13 +134,13 @@ the leave twice.
     gr.setValue('u_days_taken', days);
     gr.setValue('u_approval_reference', body.approval_reference);
     gr.setValue('u_approval', body.approved_by || '');
-    gr.setValue('u_request_status', 'recorded');   // ❓ use your real choice value (after recreating the field)
+    gr.setValue('u_request_status', '200');        // Leave approved
     var id = gr.insert();
     if (!id) {
         return fail(response, 500, 'Insert failed');
     }
     response.setStatus(201);
-    response.setBody({ number: gr.getValue('number'), sys_id: id });
+    response.setBody({ number: gr.getValue('u_number'), sys_id: id });
 
     function fail(res, code, msg) {
         res.setStatus(code);
@@ -147,13 +150,14 @@ the leave twice.
 ```
 Notes:
 - The leave type isn't checked against B's choices. A wrong value is saved as-is, so make the choice values match on both
-  instances ❓.
-- `number` is only filled if you added the auto-number in 2.1.
+  instances (B uses 100–400).
+- `u_number` is only filled if auto-number is on (2.1).
+- Optional extra check: reject a `leave_type` that isn't 100–400 with a 400. Good for the 400 demo in 3.2.
 
 **2.4 Test on B before touching A.** In REST API Explorer, pick the namespace and `HRIS Leave`, send the sample body below,
 and expect **201**. Send it again and expect **200 + duplicate: true**.
 ```json
-{ "employee_id": "abel.tuter@example.com", "leave_type": "annual", "start_date": "2026-12-22",
+{ "employee_id": "abel.tuter@example.com", "leave_type": "100", "start_date": "2026-12-22",
   "end_date": "2026-12-24", "days_taken": 3, "approval_reference": "HRC0000000-TEST" }
 ```
 ⚠️ Explorer calls as the logged-in admin. The real test of the integration user is A's first call (or a curl call from your
@@ -163,7 +167,7 @@ laptop with `-u hris.integration`). Delete the test records afterwards.
 
 ## 3. Instance A: Basic Auth + the action (3.1, ~10 min)
 
-**3.0 Decide REST step vs script (prep, ❓ tell me which you have)**
+**3.0 REST step vs script: ✅ KB has the REST step, so record Path A. Path B stays here as a backup.**
 - The **REST step** in Action Designer needs IntegrationHub ✅ (community: it isn't in the base system). On a PDI, check
   Action Designer → new action → add step → is **REST** listed? If not, look in Plugins for "IntegrationHub" / "Starter Pack"
   (`com.glide.hub.integrations`); on a PDI it may or may not be activatable ⚠️.
@@ -297,11 +301,13 @@ Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers
 
 ## Prep checklist
 - [ ] Both PDIs awake: log in to A and B the day before and again an hour before recording
-- [ ] ❓ Answer the questions below
-- [ ] B: auto-number added; `u_request_statue` recreated as `u_request_status`; choice values for leave type match A
+- [x] Questions answered (16 Dec)
+- [x] B: `u_request_status` recreated (100–400), `u_number` added
+- [ ] B: auto-number ticked on the Controls tab (new record shows HRL…)
+- [ ] A: leave type variable values are 100 / 200 / 300 / 400 like B
 - [ ] Turn off "show field names" (the column-name pills) before recording, unless you want them on screen
 - [ ] B: integration user + role, API built, Explorer test 201 then 200, test records deleted
-- [ ] A: REST step available? → Path A or Path B decided
+- [x] A: REST step available → Path A
 - [ ] A: Get Catalog Variables shows your record producer on the HR case
 - [ ] B: client-credentials property tested with one token call **before** recording 3.2
 - [ ] Copy the Ep 2 flow first (or note its current version) so you can roll back
@@ -313,9 +319,9 @@ Next: Episode 4, notifications and SLAs (tell the employee, chase slow approvers
       script first (e.g. `current.short_description = 'Leave request for ' + producer.subject_person.getDisplayValue();` ⚠️ test)
 
 ## Questions for KB before I write the script and deck
-1. **REST step:** does Action Designer on Instance A show a **REST** step? (decides Path A or B)
-2. ~~Field names on B~~ ✅ answered (screenshot). Still open: recreate `u_request_statue` as `u_request_status`, and its choice values.
-3. **Leave type values:** the choice **values** on A's leave type variable, and on B's `u_leave_type`.
+1. ~~REST step~~ ✅ available → Path A.
+2. ~~Field names on B~~ ✅ all confirmed, typo fixed.
+3. Leave type values: B ✅ 100–400. Still check A's variable uses the same values.
 4. **Split:** OK to make Ep 3 two videos (3.1 Basic Auth, 3.2 errors + OAuth)?
 
 ## Short ideas from this episode
