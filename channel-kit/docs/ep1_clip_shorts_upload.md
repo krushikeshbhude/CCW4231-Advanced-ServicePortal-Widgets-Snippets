@@ -108,4 +108,4 @@ What's the silliest typo that cost you an hour? 👇
 ## Before publishing (KB)
 - Watch each once on a phone (cuts remove fillers, pauses and slow page loads).
 - Brand scan done on captions: only ServiceNow Simplified is shown. The console shows your PDI's instance name, which is fine (not a client).
-- Correction for the older voice-9 **Ep 1.2 Short B**: its screen says `parsInt → parseInt`, but the recording shows `pareseInt`. Fixed and re-rendered (Dec 16): upload the new file, not the old one.
+- Correction for the older voice-9 **Ep 1.2 Short B**: its screen says `parsInt → parseInt`, but the recording shows `pareseInt`. It is already live ("One Typo Broke My ServiceNow Form"), so pin the correction comment from `Shorts_Publishing_Schedule.md`.
