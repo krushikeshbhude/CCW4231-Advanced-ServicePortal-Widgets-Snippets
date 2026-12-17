@@ -34,6 +34,19 @@ THUMBS = {
         t=13, box=(140, 250, 950, 720),           # impersonate user dialog
         lines=[('Test it as the', NAVY, None), ('REAL', NAVY, AMBER), ('approver', NAVY, None)],
         pill='Impersonate, then approve'),
+    # Ep 2 voice-9 Shorts A-C (ep2_shorts.py)
+    'hrsd_ep2_shortA_no_manager_guard': dict(
+        t=3.5, box=(60, 100, 1020, 740),          # approval card: approver (empty), still waiting
+        lines=[('Approval', NAVY, None), ('STUCK', NAVY, AMBER), ('forever?', NAVY, None)],
+        pill='Add a no-manager guard'),
+    'hrsd_ep2_shortB_manager_approval_rejection_rule': dict(
+        t=10, box=(40, 40, 1060, 470),            # Ask for Approval: Requested for > Manager pill
+        lines=[("Don't", NAVY, None), ('HARD-CODE', NAVY, AMBER), ('the approver', NAVY, None)],
+        pill='Use the Manager pill'),
+    'hrsd_ep2_shortC_hrsd_requests_hris_records': dict(
+        t=4, box=(40, 40, 1040, 720),             # HRSD vs HRIS cards
+        lines=[('HRSD is NOT', NAVY, None), ('your leave system', NAVY, None), ('of record', NAVY, AMBER)],
+        pill='HRSD requests, HRIS records'),
     # Ep 1.1 / 1.2 clip Shorts (ep1_clip_shorts.py)
     'ep11_hr_case_model': dict(
         t=40, box=(150, 40, 930, 1000),           # full model diagram

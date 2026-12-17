@@ -2,14 +2,15 @@
 
 All: 1080×1920 · PPT style · voice 9 · −14 LUFS · captions burned in + `.srt` · Playlist: **HR Leave Request Series (HRSD)**
 Audience: not for kids · Category: Education · Altered content: No
-**Related video = Episode 2.** Publish Episode 2 first, then set it on each Short. Until then, use Episode 1.2.
+**Related video = Episode 2** ("ServiceNow HRSD Manager Approval in Flow Designer | Leave Request Ep 2", live since Dec 16).
 
-Suggested order: **C** first (concept, widest audience, teases Ep 2 + Ep 3), **A** 1–2 days later, **B** 1–2 days after that.
+Publish (schedule v3, 7:00 PM IST): **C Thu Dec 24 · A Sat Dec 26 · B Tue Dec 29**.
+Thumbnail: `<file>_thumb.jpg`; add it in the YouTube mobile app (pencil → thumbnail). Pinned comment: post it after the Short goes public; scheduled videos can't take comments.
 
 ---
 
 ## SHORT A: No-manager guard (35 s)
-**File:** `hrsd_ep2_shortA_no_manager_guard.mp4` (+ `_captions.srt`, `_cover.jpg`)
+**File:** `hrsd_ep2_shortA_no_manager_guard.mp4` (+ `_captions.srt`, `_thumb.jpg`)
 
 **Title (pick one):**
 1. ✅ `Approval Stuck Forever? Add This Guard (ServiceNow Flow Designer)`
@@ -42,7 +43,7 @@ Where else do you guard against empty data before an approval? Contractors, new 
 ---
 
 ## SHORT B: Approver = requester's manager + rejection rule (37 s)
-**File:** `hrsd_ep2_shortB_manager_approval_rejection_rule.mp4` (+ `_captions.srt`, `_cover.jpg`)
+**File:** `hrsd_ep2_shortB_manager_approval_rejection_rule.mp4` (+ `_captions.srt`, `_thumb.jpg`)
 
 **Title (pick one):**
 1. ✅ `Ask for Approval: Use the Manager Pill + Add a Rejection Rule (ServiceNow)`
@@ -76,7 +77,7 @@ Docs: search "Ask for Approval action" on the ServiceNow docs site (Workflow Stu
 ---
 
 ## SHORT C: HRSD requests, the HRIS records (39 s)
-**File:** `hrsd_ep2_shortC_hrsd_requests_hris_records.mp4` (+ `_captions.srt`, `_cover.jpg`)
+**File:** `hrsd_ep2_shortC_hrsd_requests_hris_records.mp4` (+ `_captions.srt`, `_thumb.jpg`)
 
 **Title (pick one):**
 1. ✅ `HRSD Is NOT Your Leave System of Record (ServiceNow Design Tip)`
@@ -110,7 +111,7 @@ In your projects, where does leave really live: Workday, SAP SuccessFactors, som
 ---
 
 ## Check before publishing
-- [ ] Episode 2 is live → set it as the Related video on all three
+- [x] Episode 2 is live → set it as the Related video on all three
 - [ ] Labels in the Shorts match your Episode 2 build ("Leave Management Team", "Work in Progress", "Closed Incomplete").
       Mock UI is labelled "Illustrative" on screen.
 - [ ] Brand scan done: only "ServiceNow Simplified" appears ✅
