@@ -63,6 +63,12 @@ That's a real REST integration between two systems, and by the end of this video
 Hey, I'm KB, and welcome to ServiceNow Simplified. This is part of a series where we build a full HR leave request
 application, end to end, the way you'd build it on a real project. If you're new, start with Episode 1. The playlist is in the description.
 
+*Promise from the Ep 2 pinned comment ("where does leave data live?"). Read 1–2 real answers, 10–15 s. Never name a
+company you've worked for; reading a viewer's answer is fine.*
+- If there are answers: "Last episode I asked where your leave data actually lives. [Name] said [answer], and that's
+  exactly why we're doing this today: whatever the HRIS is, the pattern is the same."
+- If there are none: "Last episode I asked where your leave data lives. Drop your answer below, I read them all."
+
 ---
 
 ### [0:50] Where we are
