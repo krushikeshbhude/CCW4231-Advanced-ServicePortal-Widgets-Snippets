@@ -13,7 +13,7 @@ Labels can differ slightly by release; if a field isn't where this says, search 
 ---
 
 ## Before you start (2 min)
-- [ ] **Leave category values.** Open the `leave_category` variable → Question Choices. The **Value** column (not the Text)
+- [x] ✅ (KB, 17 Dec: values are 100–400) **Leave category values.** Open the `leave_category` variable → Question Choices. The **Value** column (not the Text)
       must be `100` / `200` / `300` / `400` like B's Leave Type. If the values are words (`annual`, `sick`…), tell me:
       I'll add a 4-line mapping to the action. Don't change the values themselves: Ep 1.2 client scripts may use them.
 - [ ] Back up the Ep 2 flow: open it → ⋮ → **Copy flow**, name it `… (Ep 2 backup)`, don't activate the copy.

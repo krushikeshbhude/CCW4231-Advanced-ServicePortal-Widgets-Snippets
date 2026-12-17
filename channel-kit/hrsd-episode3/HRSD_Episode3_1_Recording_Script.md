@@ -29,7 +29,7 @@
 - [ ] A test employee **with** a manager, both with an **email** on their user record
 - [ ] ⚠️ **Get Catalog Variables** on the HR case lists your Leave Request record producer's variables (test once)
 - [x] **Leave duration** holds a whole number like `3` ✅ (KB, 17 Dec)
-- [ ] ⚠️ `leave_category` choice **values** are `100`/`200`/`300`/`400` (Question Choices → Value column)
+- [x] `leave_category` choice **values** are `100`/`200`/`300`/`400`, same as B ✅ (KB, 17 Dec)
 - [ ] Optional quick fix from Ep 2: short description "…for System Administrator". If you fix it, mention it in one line
       in the recap section (line provided)
 
