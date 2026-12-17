@@ -2,7 +2,7 @@
 ## Episode 3.1: Connect HRSD to the HRIS over REST (Basic Auth)
 ### Recording script: everything in one file
 
-**Deck:** `HRSD_Episode3_1.pptx` (8 slides; 4K PNGs in `slides_3_1/`) · **Target length:** 22–28 min · **Two instances:** A = HRSD, B = Mock HRIS
+**Dry run first:** `HRSD_Episode3_1_Build_Guide.md` (every click, off camera) · **Deck:** `HRSD_Episode3_1.pptx` (8 slides; 4K PNGs in `slides_3_1/`) · **Target length:** 22–28 min · **Two instances:** A = HRSD, B = Mock HRIS
 **Voice:** senior colleague explaining over coffee. **Part 2 of this episode (3.2):** errors, safe retry, OAuth 2.0.
 
 **How to read this file**
@@ -28,8 +28,8 @@
 - [ ] REST step visible in Action Designer ✅ (you confirmed)
 - [ ] A test employee **with** a manager, both with an **email** on their user record
 - [ ] ⚠️ **Get Catalog Variables** on the HR case lists your Leave Request record producer's variables (test once)
-- [ ] ⚠️ Check what the **leave duration** variable holds on a submitted case: it must be a whole number like `3`. If it's `3 days`
-      or `2.5`, B answers 400 (by design). Tell me and I'll adjust the action.
+- [x] **Leave duration** holds a whole number like `3` ✅ (KB, 17 Dec)
+- [ ] ⚠️ `leave_category` choice **values** are `100`/`200`/`300`/`400` (Question Choices → Value column)
 - [ ] Optional quick fix from Ep 2: short description "…for System Administrator". If you fix it, mention it in one line
       in the recap section (line provided)
 
@@ -355,10 +355,10 @@ Action outputs: `status_code`, `hris_number`, `error_message`. **[Save, Publish]
 
 In the approved branch, I remove the old "close the case" step and add:
 
-1. **Get Catalog Variables**: record = the trigger's HR case, template = Leave Request. Tick leave type, start date,
-   end date, leave duration.
+1. **Get Catalog Variables**: record = the trigger's HR case, template = Leave Request. Move `leave_category`, `start_date`,
+   `end_date`, `leave_duration` to Selected.
 2. **Create HRIS Leave**: employee email = Subject person → Email. Approved by = Subject person → Manager → Email.
-   Case number = the case Number. The rest from the variables.
+   Case number = the case Number. Leave type = `leave_category`, days taken = `leave_duration`, dates from the variables.
 3. **If** status code is 201 **or** 200:
    - Update record: work note `Recorded in HRIS: ` + HRIS number, additional comment "Your leave is approved and recorded",
      state Closed Complete.
