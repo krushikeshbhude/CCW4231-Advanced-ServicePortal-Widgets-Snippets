@@ -3,7 +3,7 @@
 
 **For the voice:** generate **one audio file per block**, named exactly as the block (`s01.wav`, `s02.wav` …). WAV or MP3, 44.1 or 48 kHz.
 Same voice and settings for every file. Leave about half a second of silence at the end of each. Send them as one zip.
-**Pace:** calm, a little slower than normal speech (about 130–140 words a minute). Total ≈ 3,000 words ≈ 22–25 min.
+**Pace:** calm, a little slower than normal speech (about 130–140 words a minute). Total ≈ 1,900 spoken words ≈ 14–16 min of audio (video ≈ 16–18 min with graphics pauses).
 
 **Pronunciation is already written into the text** (e.g. "G-form" for `g_form`, "get X-M-L wait" for `getXMLWait`).
 Code appears on screen, so the voice never reads symbols. If your tool still mispronounces a word, tell me the word and I'll respell it.
@@ -194,7 +194,7 @@ If you want to see all of this used in a real application, my HR Leave Request s
 ---
 
 ## Notes for me (not read out)
-- Words ≈ 3,000 → ~22–25 min at 135 wpm. If the generated audio runs long, it's fine; chapters follow the files.
+- ≈ 1,900 spoken words → ~14–16 min audio; video ~16–18 min. Still well over 8:00 for mid-rolls.
 - Mock UI labelled "Illustrative". Code cards = exact code from `Interview01_ClientScripts_UIPolicies_Script.md`.
 - Description: chapters per question, sources, voice credit line for the tool KB uses.
 - Shorts: s03, s05, s08, s11, s13, s16, s17.
