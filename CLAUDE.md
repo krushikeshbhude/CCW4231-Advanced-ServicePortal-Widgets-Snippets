@@ -11,7 +11,10 @@ This repo has two parts:
   white / light background, navy `#1E2761`, green `#4E9E5F`, amber `#F5C518` (highlight/warning), light grey `#E5E7EB`,
   font Calibri (render with Carlito, which is metric-compatible), logo `channel-kit/brand/logo.png`, two small amber+green squares top-right.
   Earlier Shorts used a dark theme. New ones should follow the PPT style.
-- **Voice:** KB's own voice for the HRSD series (face-cam, personal). For faceless Shorts/long videos: **"voice 9"** =
+- **AI voice from Dec 28, 2026 (KB: "use this for all next videos"):** **Kokoro TTS, voice `am_puck`** (open source, Apache 2.0),
+  tool `channel-kit/tools/kokoro_tts.py` (speed 0.82, respellings, −16 LUFS). Credit line: `Voice: Kokoro TTS (open source, Apache 2.0)`.
+  Interview #1 was started in Gemini "Sadaltager" (credit line in its upload sheet). Voice 9 below = older Shorts only.
+- **Voice:** KB's own voice for the HRSD series (face-cam, personal). For faceless Shorts/long videos (before Dec 28, 2026): **"voice 9"** =
   Piper TTS, LibriTTS speaker **522** (CC BY 4.0). Always add `Voice: Piper TTS, LibriTTS dataset (CC BY 4.0)` to descriptions.
   Don't use the Piper "Ryan" voice: it's non-commercial only. ElevenLabs may replace voice 9 later.
 - **Formats:** Shorts 1080×1920, 25–45 s, hook in first 2 s, captions burned in, logo badge + end card.
