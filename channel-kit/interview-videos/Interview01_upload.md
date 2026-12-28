@@ -4,7 +4,7 @@
 |---|---|
 | File | `Interview01_ClientScripts_UIPolicies.mp4` (13:15 incl. 20 s end-screen hold, 1920×1080 30 fps, −14.9 LUFS) |
 | Captions | `Interview01_ClientScripts_UIPolicies.en.srt` (upload as English subtitles; API names spelled as code) |
-| Thumbnail | `Interview01_thumbnail_B.jpg` (recommended: biggest words, reads at phone size) or `_A.jpg`; no face (`channel-kit/tools/long/iq1_thumb.py`) |
+| Thumbnail | **`Interview01_thumbnail_A.jpg`** (KB's pick; B kept as an A/B-test alternative), no face (`channel-kit/tools/long/iq1_thumb.py`) |
 | Playlist | ServiceNow Interview Questions (new) |
 | Publish | Sat Jan 30, 2027, 7:00 PM IST |
 | Altered or synthetic content | Read the examples next to the checkbox. It's an AI narrator over slides, not a realistic person; tick it if unsure |
