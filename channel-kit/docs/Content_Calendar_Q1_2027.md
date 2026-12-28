@@ -1,4 +1,7 @@
-# Content calendar: Jan – Mar 2027 (v2)
+# Content calendar: Jan – Mar 2027 (v3)
+
+**v3 (Dec 28):** added the **Explainer track**: docs-based graphics explainers on new features across modules (AI first).
+1 long explainer a month + 1 explainer Short every Sunday. 12 long videos in total.
 
 **v2 (Dec 28), after the competitor check** (`Competitor_Check_Dec2026` notes at the end): added 2 full-course compilations,
 a CSA exam video, a topic-focused Interview #1 and a new thumbnail/title style. 9 long videos, 4 of them need no new recording.
@@ -31,6 +34,12 @@ and in week 1 we check where viewers drop off (Studio → Analytics → each vid
 | 7 | Mar 6 | **ServiceNow HRSD Full Course: Build a Real Leave Request App** (Ep 1.1 → 3.2, ~2.5 h compilation) | No |
 | 8 | Mar 13 | **Ep 4:** notifications and SLAs | Yes |
 | 9 | Mar 27 | **Ep 5:** Employee Center portal *(fallback: 10 Interview Questions on ACLs)* | Yes |
+| E1 | Jan 23 | **Explainer:** ServiceNow AI Explained: Now Assist vs AI Agents vs AI Agent Studio (2027) | Voice-over only |
+| E2 | Feb 6 | **Explainer:** ServiceNow Brazil Release Explained: What Changes for Developers & Admins | Voice-over only |
+| E3 | Mar 20 | **Explainer:** CMDB & CSDM Explained Simply (2027) | Voice-over only |
+
+**Explainer Shorts, every Sunday 7:00 PM IST** (from Jan 10): one feature or concept in 40 seconds, from the same research as the
+long explainer of that month (AI in January, Brazil in February, CMDB/CSDM in March). Voice 9 is fine for these.
 
 ---
 
@@ -41,14 +50,14 @@ and in week 1 we check where viewers drop off (Studio → Analytics → each vid
 | Dec 28 – Jan 3 | – | already scheduled (to Jan 3) | **Refresh old videos** (below), ~2 h · **download the 6 ITSM videos** from Studio (⋮ → Download) and send them by **Jan 5** |
 | Jan 4 – 10 | **Sat Jan 9: ITSM Full Course** (compilation) | Tue 5: none · Thu 7: *ServiceNow ITSM in 2 hours: start here* (trailer Short for the course) | **Ep 3.1 dry run** (`hrsd-episode3/HRSD_Episode3_1_Build_Guide.md`), then **record Ep 3.1** + slide VO |
 | Jan 11 – 17 | **Sat Jan 16: Ep 3.1, REST integration with Basic Auth** | Tue 12: 1 Short from the ITSM course (*Impact × Urgency = Priority*) · Thu 14: none | Send the Ep 3.1 recording by Jan 11 |
-| Jan 18 – 24 | – | Tue 19: *Never put a password in a script (Connection & Credential alias)* · Thu 21: *"Web service access only": the checkbox every integration user needs* | **Record Interview #1** (I send the script by Jan 10) |
+| Jan 18 – 24 | **Sat Jan 23: Explainer E1, ServiceNow AI** | Tue 19: *Never put a password in a script (Connection & Credential alias)* · Thu 21: *"Web service access only": the checkbox every integration user needs* | **Record Interview #1** (I send the script by Jan 10) · record E1 voice-over (~30 min; script + graphics from me by Jan 17) |
 | Jan 25 – 31 | **Sat Jan 30: Interview #1, Client Scripts & UI Policies** | Tue 26: *201 vs 200: create once, even when called twice* · Thu 28: *Why dates go as yyyy-MM-dd between systems* | Check Studio → Earn, send me the numbers |
 
 ## February
 
 | Week | Long video (Sat) | Shorts (Tue / Thu) | Your to-do |
 |---|---|---|---|
-| Feb 1 – 7 | – | Tue 2 / Thu 4: 2 questions from Interview #1 | **Ep 3.2 dry run + record** |
+| Feb 1 – 7 | **Sat Feb 6: Explainer E2, Brazil release** | Tue 2 / Thu 4: 2 questions from Interview #1 | **Ep 3.2 dry run + record** · E2 voice-over (script by Jan 31) |
 | Feb 8 – 14 | **Sat Feb 13: Ep 3.2, errors, retries and OAuth 2.0** | Tue 9 / Thu 11: 2 more questions from Interview #1 | **Record the CSA video** (I send the script, with exam facts checked on ServiceNow University, by Feb 6) |
 | Feb 15 – 21 | **Sat Feb 20: CSA exam 2027** | Tue 16: *401 vs 403: which one is your problem?* · Thu 18: *Basic Auth vs OAuth 2.0 in 40 seconds* | **Record Interview #2 (HRSD)** |
 | Feb 22 – 28 | **Sat Feb 27: Interview #2, HRSD** | Tue 23: 1 Short from the CSA video · Thu 25: 1 question from Interview #2 | Check Earn, send numbers |
@@ -59,7 +68,7 @@ and in week 1 we check where viewers drop off (Studio → Analytics → each vid
 |---|---|---|---|
 | Mar 1 – 7 | **Sat Mar 6: HRSD Full Course** (compilation of Ep 1.1 → 3.2) | Tue 2 / Thu 4: 2 questions from Interview #2 | **Ep 4 dry run + record** (notifications & SLAs) |
 | Mar 8 – 14 | **Sat Mar 13: Ep 4, notifications and SLAs** | Tue 9: *Build a real HRSD app in 2.5 hours* (course trailer) · Thu 11: 1 more from Interview #2 | – |
-| Mar 15 – 21 | – | Tue 16 / Thu 18: 2 Shorts from Ep 4 (e.g. *SLA pause conditions*, *notification not sending? check this*) | **Record Ep 5** (Employee Center) |
+| Mar 15 – 21 | **Sat Mar 20: Explainer E3, CMDB & CSDM** | Tue 16 / Thu 18: 2 Shorts from Ep 4 (e.g. *SLA pause conditions*, *notification not sending? check this*) | **Record Ep 5** (Employee Center) · E3 voice-over (script by Mar 14) |
 | Mar 22 – 28 | **Sat Mar 27: Ep 5, Employee Center portal** *(fallback: 10 Interview Questions on ACLs)* | Tue 23 / Thu 25: 2 Shorts from Ep 4 | – |
 | Mar 29 – 31 | – | Tue 30: 1 Short from Ep 5 | **Quarter review:** Earn numbers + average view duration |
 
@@ -68,6 +77,31 @@ Every Short topic gets fact-checked against the final recording before it's cut;
 **Compilations: how they're built.** One video with chapters per part, a 20-second intro ("what you'll build / learn, in what
 order"), outdated bits trimmed (e.g. Ep 2's end-screen tail), one new end card. Compilations of your own videos are allowed;
 the originals stay up, and each original's end screen points to the next part. Pinned comment links the playlist.
+
+---
+
+## Explainer track: how these are made
+Graphics explainers built from ServiceNow's own docs and release notes: **no demo, no instance work.** Any module or feature
+(AI is the first; then release changes, CMDB/CSDM, SPM, Workspaces, Integration Hub…). Chosen by search demand, one topic a month.
+
+**Who does what:** I research the docs pages, write the script, make the graphics (PPT style) and edit. You record the
+voice-over for long explainers (~30 min), and check the script reads like you. Shorts can be voice 9.
+
+**Each explainer must answer what docs pages rarely do:** what it is in plain words · how it differs from the thing it gets
+confused with · what licence or plugin it needs · when you'd actually use it on a project (your consultant view) · what to learn next.
+
+**Accuracy rules**
+- Every claim from the current release's docs, with the release named on screen ("Based on the Brazil release docs").
+- On-screen label **"Not demoed: from ServiceNow docs"**, like "Illustrative" on mock UI. Licence-gated features say so.
+- My own graphics only: nothing copied from ServiceNow docs images or marketing. Product names are fine; no ServiceNow logo as our brand.
+- Sources listed in the description.
+
+**Monetisation guard (YouTube "inauthentic content" policy):** mass-produced, low-effort, template TTS videos can block YPP
+approval at review. So long explainers use **your voice** and your own analysis, each with a different structure and
+real project examples. Voice-9 Shorts stay a minority of uploads.
+
+**Topic backlog** (pick by search demand each month): AI Agents & Now Assist · Brazil release changes · CMDB & CSDM ·
+Workspaces / Next Experience · SPM · Integration Hub & spokes · Service Graph Connectors · Platform Analytics · next release (spring 2027).
 
 ---
 
