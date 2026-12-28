@@ -34,7 +34,7 @@ and in week 1 we check where viewers drop off (Studio → Analytics → each vid
 | 7 | Mar 6 | **ServiceNow HRSD Full Course: Build a Real Leave Request App** (Ep 1.1 → 3.2, ~2.5 h compilation) | No |
 | 8 | Mar 13 | **Ep 4:** notifications and SLAs | Yes |
 | 9 | Mar 27 | **Ep 5:** Employee Center portal *(fallback: 10 Interview Questions on ACLs)* | Yes |
-| E1 | Jan 23 | **Explainer:** ServiceNow AI Explained: Now Assist vs AI Agents vs AI Agent Studio (2027) | Voice-over only |
+| E1 | Jan 23 | **Explainer:** ServiceNow AI Explained: Otto (Now Assist), AI Agents & AI Agent Studio (2027) *(Now Assist was renamed ServiceNow Otto in Brazil)* | Voice-over only |
 | E2 | Feb 6 | **Explainer:** ServiceNow Brazil Release Explained: What Changes for Developers & Admins | Voice-over only |
 | E3 | Mar 20 | **Explainer:** CMDB & CSDM Explained Simply (2027) | Voice-over only |
 
