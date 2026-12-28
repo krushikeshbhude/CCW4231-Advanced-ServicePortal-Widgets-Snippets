@@ -57,8 +57,8 @@ long explainer of that month (AI in January, Brazil in February, CMDB/CSDM in Ma
 
 | Week | Long video (Sat) | Shorts (Tue / Thu) | Your to-do |
 |---|---|---|---|
-| Feb 1 – 7 | **Sat Feb 6: Explainer E2, Brazil release** | Tue 2 / Thu 4: 2 questions from Interview #1 | **Ep 3.2 dry run + record** · E2 voice-over (script by Jan 31) |
-| Feb 8 – 14 | **Sat Feb 13: Ep 3.2, errors, retries and OAuth 2.0** | Tue 9 / Thu 11: 2 more questions from Interview #1 | **Record the CSA video** (I send the script, with exam facts checked on ServiceNow University, by Feb 6) |
+| Feb 1 – 7 | **Sat Feb 6: Explainer E2, Brazil release** | Tue 2 / Wed 3 / Thu 4: Interview #1 Shorts F, D, B (rendered, `iq1_shorts_upload.md`) | **Ep 3.2 dry run + record** · E2 voice-over (script by Jan 31) |
+| Feb 8 – 14 | **Sat Feb 13: Ep 3.2, errors, retries and OAuth 2.0** | Tue 9 / Wed 10 / Thu 11: Interview #1 Shorts E, C, A | **Record the CSA video** (I send the script, with exam facts checked on ServiceNow University, by Feb 6) |
 | Feb 15 – 21 | **Sat Feb 20: CSA exam 2027** | Tue 16: *401 vs 403: which one is your problem?* · Thu 18: *Basic Auth vs OAuth 2.0 in 40 seconds* | **Record Interview #2 (HRSD)** |
 | Feb 22 – 28 | **Sat Feb 27: Interview #2, HRSD** | Tue 23: 1 Short from the CSA video · Thu 25: 1 question from Interview #2 | Check Earn, send numbers |
 
