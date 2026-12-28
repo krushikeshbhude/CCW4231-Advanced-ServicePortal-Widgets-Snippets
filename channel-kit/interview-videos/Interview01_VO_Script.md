@@ -1,15 +1,21 @@
 # Interview #1 · Voice-over script (graphics version)
 ## 15 ServiceNow Client Script & UI Policy Interview Questions (2027)
 
-**For the voice:** generate **one audio file per block**, named exactly as the block (`s01.wav`, `s02.wav` …). WAV or MP3, 44.1 or 48 kHz.
+**For the voice:** generate **one audio file per block**, named exactly as the block (`s01.wav`, `s02.wav` …). WAV or MP3, any sample rate.
 Same voice and settings for every file. Leave about half a second of silence at the end of each. Send them as one zip.
 **Pace:** calm, a little slower than normal speech (about 130–140 words a minute). Total ≈ 1,900 spoken words ≈ 14–16 min of audio (video ≈ 16–18 min with graphics pauses).
 
 **Pronunciation is already written into the text** (e.g. "G-form" for `g_form`, "get X-M-L wait" for `getXMLWait`).
 Code appears on screen, so the voice never reads symbols. If your tool still mispronounces a word, tell me the word and I'll respell it.
 
-**Which voice tool?** Tell me the tool and voice you use, so I add the right credit line to the description and check its licence
-allows commercial use (Google AI Studio's terms, for example, need checking before monetised use).
+**Voice tool: Google AI Studio (Gemini text-to-speech), checked Dec 28, 2026 against the live [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms):**
+Google doesn't claim ownership of generated content, and AI Studio is meant for professional/business use, so a monetised channel is fine.
+On the free tier Google may use what you submit (this script) to improve its products: fine here, the script is public anyway. You must be 18+.
+- Pick **one voice and keep it for every block** (and for future interview videos, so the channel sounds consistent). Write its name down.
+- Put the style in AI Studio's style/instruction box, not in the text: *"Calm, clear, friendly teacher. Medium pace. Pause briefly between sentences."*
+  Listen to s01 first: if the instruction gets read out loud, remove it from the text box.
+- AI Studio gives WAV at 24 kHz: that's fine, send it as is. Don't add music.
+- **Description credit line:** `Voice: AI-generated with Google Gemini text-to-speech (Google AI Studio)`
 
 Graphics notes for me are in *[brackets]*; they're not read out. Facts: same sources as `Interview01_ClientScripts_UIPolicies_Script.md`.
 
