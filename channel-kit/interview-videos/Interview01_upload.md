@@ -1,9 +1,9 @@
-# Interview #1 – YouTube upload sheet (draft: chapters filled in after the final render)
+# Interview #1 – YouTube upload sheet
 
 | Item | Value |
 |---|---|
-| File | `Interview01_ClientScripts_UIPolicies.mp4` (~15–16 min, 1920×1080 30 fps, −14 to −16 LUFS) |
-| Captions | `Interview01.en.srt` (upload as English subtitles) |
+| File | `Interview01_ClientScripts_UIPolicies.mp4` (13:15 incl. 20 s end-screen hold, 1920×1080 30 fps, −14.9 LUFS) |
+| Captions | `Interview01_ClientScripts_UIPolicies.en.srt` (upload as English subtitles; API names spelled as code) |
 | Thumbnail | to make: "15 INTERVIEW QUESTIONS" + "Client Scripts & UI Policies" + your face |
 | Playlist | ServiceNow Interview Questions (new) |
 | Publish | Sat Jan 30, 2027, 7:00 PM IST |
@@ -26,7 +26,23 @@ What you'll learn:
 • When to use a UI policy, a client script, or no script at all
 
 Chapters
-(filled in from the final render)
+0:00 Intro
+0:44 Q1 Client script or UI policy: which runs first?
+1:31 Q2 The 4 client script types
+2:18 Q3 Why if (isLoading) return?
+3:03 Q4 Stop a form from submitting
+3:52 Q5 g_form vs g_user
+4:39 Q6 g_scratchpad or GlideAjax?
+5:26 Q7 Sync vs async GlideAjax
+6:17 Q8 GlideRecord in a client script
+6:57 Q9 Reverse if false & On load
+7:46 Q10 UI policy actions vs Run scripts
+8:29 Q11 UI policy vs Data policy
+9:13 Q12 Catalog client script not running in the portal
+9:57 Q13 Isolate script & the DOM
+10:46 Q14 Debug a client script
+11:37 Q15 UI policy, client script, or neither?
+12:28 Recap
 
 Mock-ups on screen are illustrative, not a live instance. Facts checked against ServiceNow docs:
 • Client scripts: https://www.servicenow.com/docs/r/zurich/api-reference/scripts/client-scripts.html
@@ -34,7 +50,7 @@ Mock-ups on screen are illustrative, not a live instance. Facts checked against 
 
 Build it for real: HR Leave Request series, Episode 1.2 (client scripts + GlideAjax).
 
-Voice: AI-generated with Google Gemini text-to-speech (Google AI Studio)
+Voice: Kokoro TTS (open source, Apache 2.0)
 
 #servicenow #servicenowinterview #servicenowdeveloper
 
@@ -54,5 +70,4 @@ Q1, Q3, Q6, Q9, Q11, Q14, Q15, 2 a week from Feb 2.
 
 ## Before publishing
 - [ ] Watch Q1 and Q15 in full; skim the rest at 1.5×
-- [ ] Chapters pasted from the final render
 - [ ] Brand scan: only "ServiceNow Simplified" anywhere
