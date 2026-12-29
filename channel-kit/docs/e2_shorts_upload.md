@@ -5,17 +5,17 @@ Script: `channel-kit/tools/shorts/e2_shorts.py`, from `explainers/E2_Brazil_Rele
 **Related video (all 4):** *ServiceNow Brazil Release Explained: What Changes for Developers & Admins (2027)*, published Sat Feb 6.
 Every description ends with: `Voice: Kokoro TTS (open source, Apache 2.0)`
 
-## Schedule (Sundays 7:00 PM IST, after the E1 Shorts end on Feb 14)
+## Schedule (7:00 PM IST; A takes the Thu Feb 18 Basic Auth slot, then Sundays)
 
 | Date | # | File | Length | Title |
 |---|---|---|---|---|
-| Sun Feb 21 | A | `sns_e2_basic_auth_going_away.mp4` | 39 s | ServiceNow Basic Auth Is Being Deprecated: What to Use Instead |
-| Sun Feb 28 | B | `sns_e2_basic_auth_restriction.mp4` | 36 s | ServiceNow Basic Auth Restriction: Tracking vs Enforcing Mode |
-| Sun Mar 7 | C | `sns_e2_getrefrecord_scope_check.mp4` | 30 s | getRefRecord Cross-Scope Check: New vs Upgraded ServiceNow Instances |
-| Sun Mar 14 | D | `sns_e2_developer_sandboxes_patches.mp4` | 33 s | ServiceNow Developer Sandboxes: What Brazil Patch 2 and 3 Changed |
+| Thu Feb 18 | A | `sns_e2_basic_auth_going_away.mp4` | 39 s | ServiceNow Basic Auth Is Being Deprecated: What to Use Instead |
+| Sun Feb 21 | B | `sns_e2_basic_auth_restriction.mp4` | 36 s | ServiceNow Basic Auth Restriction: Tracking vs Enforcing Mode |
+| Sun Feb 28 | C | `sns_e2_getrefrecord_scope_check.mp4` | 30 s | getRefRecord Cross-Scope Check: New vs Upgraded ServiceNow Instances |
+| Sun Mar 7 | D | `sns_e2_developer_sandboxes_patches.mp4` | 33 s | ServiceNow Developer Sandboxes: What Brazil Patch 2 and 3 Changed |
 
 **Overlap:** the calendar has a planned Short on Thu Feb 18, "Basic Auth vs OAuth 2.0 in 40 seconds". Short A covers the same ground three days later.
-Either let A replace the Feb 18 Short, or keep Feb 18 for the Ep 3.2 clip and move A to Mar 21.
+Decision (Dec 29): A replaces the Feb 18 Short; B–D move up one Sunday.
 
 Hashtags (all): `#servicenow #servicenowbrazil #shorts`
 
