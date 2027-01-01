@@ -15,12 +15,12 @@ Publish slots: explainers on the calendar Saturday; their 4 Shorts on the Sunday
 ## Shorts (docs-based, faceless)
 | # | Slot | Topic | Status | Source / note |
 |---|---|---|---|---|
+| S6 | Tue Jan 12 | Impact × Urgency = Priority in ServiceNow | todo | it-service-management docs; Related video: incident video |
 | S1 | Tue Jan 19 | Never put a password in a script: Connection & Credential alias | todo | integration docs; Related video: Ep 2 (or Ep 3.1 if live) |
 | S2 | Thu Jan 21 | "Web service access only": the checkbox every integration user needs | todo | platform-security (user record, basic auth restriction ties in) |
 | S3 | Tue Jan 26 | 201 vs 200: create once, even when called twice | todo | Scripted REST API docs; HTTP status semantics |
 | S4 | Thu Jan 28 | Why dates go as yyyy-MM-dd between systems | todo | GlideDateTime docs |
 | S5 | Tue Feb 16 | 401 vs 403: which one is your problem? | todo | REST API docs / platform-security |
-| S6 | Tue Jan 12 | Impact × Urgency = Priority in ServiceNow | todo | it-service-management docs; Related video: incident video |
 | S7 | later | ACL evaluation order in 40 seconds | todo | platform-security |
 | S8 | later | Before vs after business rule: which one updates current? | todo | application-development |
 | S9 | later | What is a data policy, and when does it run? | todo | platform-administration |
