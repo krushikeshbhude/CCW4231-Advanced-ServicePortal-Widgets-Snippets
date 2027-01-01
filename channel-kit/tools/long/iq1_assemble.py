@@ -28,6 +28,18 @@ norm = lambda t: re.sub(r"[^a-z0-9 ]", " ", t.lower().replace("-", " ").replace(
 
 def dur(f): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]))
 
+def fuzzy(text, cue, pos, k, min_ratio=0.8):
+    """Whisper can mishear a word ('once' for 'one'): take the closest window after pos, warn, fail only if nothing is close."""
+    import difflib
+    best, bi = 0.0, -1
+    for L in {len(cue) - 2, len(cue) - 1, len(cue), len(cue) + 1, len(cue) + 2}:
+        for i in range(pos, max(pos, len(text) - L) + 1):
+            r = difflib.SequenceMatcher(None, text[i:i + L], cue).ratio()
+            if r > best: best, bi = r, i
+    if best < min_ratio: raise SystemExit(f"cue not found for {k}: {CUES[k]!r} (best match {best:.2f})")
+    print(f"WARNING fuzzy cue {k}: {CUES[k]!r} matched {text[bi:bi + len(cue)]!r} ({best:.2f})")
+    return bi
+
 def times(block, scenes, words):
     """Match cues on letters only (whisper writes 'OnLoad' for 'on load'), so spacing never breaks a cue."""
     text, at = "", []
@@ -38,7 +50,7 @@ def times(block, scenes, words):
     for k in scenes[1:]:
         cue = "".join(norm(CUES[k]))
         i = text.find(cue, pos)
-        if i < 0: raise SystemExit(f"cue not found for {k}: {CUES[k]!r}")
+        if i < 0: i = fuzzy(text, cue, pos, k)
         out.append(max(0.0, at[i] - 0.15)); pos = i + 1
     return out
 
