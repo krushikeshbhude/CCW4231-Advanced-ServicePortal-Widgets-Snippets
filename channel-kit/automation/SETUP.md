@@ -14,3 +14,10 @@ for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s /opt/kokoro/$f ] || curl -sfL
 /opt/sns-venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')"
 ```
 Tested Jan 1, 2027 from an empty `/opt`: 33 s.
+
+## What is configured (Jan 1, 2027)
+- Cloud environment **ServiceNow Simplified automation** (personal): setup script above; network limited to package registries +
+  github.com, release-assets/objects.githubusercontent.com, huggingface.co + its CDNs, downloads.docs.servicenow.com,
+  www.servicenow.com, www.youtube.com. If a run fails on a blocked host, KB adds that host in the environment's settings.
+- Scheduled task **ServiceNow Simplified weekly content run**: every Saturday 9:41 AM IST, fresh session in that environment,
+  push notification when done. Pause, edit or delete it in the scheduled tasks list on claude.ai.
