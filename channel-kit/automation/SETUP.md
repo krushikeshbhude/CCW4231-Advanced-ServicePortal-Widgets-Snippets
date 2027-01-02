@@ -5,7 +5,7 @@ If a session starts without `/opt/sns-venv` or `/opt/kokoro`, run the same lines
 
 ```bash
 set -e
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive HF_HUB_DISABLE_XET=1
 command -v ffmpeg >/dev/null && command -v pdftotext >/dev/null && fc-list | grep -qi carlito || { apt-get update -qq && apt-get install -y -qq ffmpeg poppler-utils fonts-crosextra-carlito; }
 [ -x /opt/sns-venv/bin/python ] || python3 -m venv /opt/sns-venv
 /opt/sns-venv/bin/pip install -q kokoro-onnx==0.7.0 soundfile faster-whisper pillow python-pptx numpy
@@ -21,3 +21,10 @@ Tested Jan 1, 2027 from an empty `/opt`: 33 s.
   www.servicenow.com, www.youtube.com. If a run fails on a blocked host, KB adds that host in the environment's settings.
 - Scheduled task **ServiceNow Simplified weekly content run**: every Saturday 9:41 AM IST, fresh session in that environment,
   push notification when done. Pause, edit or delete it in the scheduled tasks list on claude.ai.
+
+## Jan 2, 2027 fix
+The first run failed in setup: Whisper's download used the blocked host `cas-server.xethub.hf.co`. Now:
+- Environment **ServiceNow Simplified automation v2** (the first environment is no longer used) adds `cas-server.xethub.hf.co`,
+  `transfer.xethub.hf.co`, `cdn-lfs-us-1.hf.co`, sets `HF_HUB_DISABLE_XET=1`, retries the Whisper download 3 times and no longer
+  fails the whole session if it can't (the run downloads it later).
+- The weekly task was recreated on v2 (same name, Saturday 9:41 AM IST); the old one is turned off.
